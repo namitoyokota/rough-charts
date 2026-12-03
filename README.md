@@ -1,92 +1,84 @@
-# Rough Charts &middot; [![license](https://img.shields.io/github/license/beizhedenglong/rough-charts)](https://github.com/beizhedenglong/rough-charts/blob/master/LICENSE) ![build status](https://github.com/beizhedenglong/rough-charts/workflows/Node%20CI/badge.svg)
-**A responsive, composable react charting library with a hand-drawn style.**
-[**`See Examples From StoryBooks.`**](https://beizhedenglong.github.io/rough-charts/?path=/docs/roughcharts--page)
+# Rough Charts
 
-## Overview
-<div align="center">
-  <image src="./img/screenshot2.png" height="500">
-  <image src="./img/screenshot1.png" height="500">
-</div>
+<p align="center">
+  <b>Rough Charts</b> is a responsive React chart library with a hand-drawn style.
+</p>
+
+## Demo
+
+<p align="center">
+  <img src="./img/screenshot1.png" height="500" alt="Rough Charts line chart" />
+  <img src="./img/screenshot2.png" height="500" alt="Rough Charts bar chart" />
+</p>
+
+View the [live demo](https://namitoyokota.github.io/rough-charts/) or [Storybook](https://namitoyokota.github.io/rough-charts/?path=/docs/roughcharts--page).
 
 ## Features
 
-- **It's responsive.**
-- **It's flexible and easy to compose.** You can compose all available ChartSeries Components and render any shapes you like.
-- **It's lovely.**
-- **It's written in TypeScript.**
-
+- Responsive
+- Composable chart components
+- Custom shapes
+- Written in TypeScript
 
 ## Installation
 
+```shell
+npm i rough-charts
 ```
-# NPM
-npm install rough-charts
 
-# Yarn 
+or
+
+```shell
 yarn add rough-charts
 ```
-> **This project contains a package called [`react-roughjs`](https://github.com/beizhedenglong/rough-charts/tree/master/packages/react-roughjs). It has a lot of basic rough shapes, you may need it.**
 
-## Usage 
+## Usage
 
-```js
-import * as React from 'react'
+```tsx
 import {
-  LineSeries, Tooltip,
-  ChartProvider, XAxis, YAxis,
-} from 'rough-charts'
-import { colors } from './colors'
+  ChartProvider,
+  LineSeries,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'rough-charts';
 
 const data = [
-  { name: 'A', value1: 30, value2: 35 },
-  { name: 'B', value1: 90, value2: 17 },
-  { name: 'C', value1: 50, value2: 23 },
-  { name: 'D', value1: 40, value2: 15 },
-  { name: 'E', value1: 70, value2: 39 },
-  { name: 'G', value1: 30, value2: 25 },
-  { name: 'H', value1: 100, value2: 31 },
-  { name: 'I', value1: 110, value2: 32 },
-]
+  { name: 'A', value: 30 },
+  { name: 'B', value: 90 },
+  { name: 'C', value: 50 },
+];
 
-const App = props => (
-  <ChartProvider
-    height={400}
-    data={data}
-  >
-    <XAxis dataKey="name" />
-    <YAxis />
-    <LineSeries
-      dataKey="value1"
-      options={{
-        stroke: colors[0],
-        strokeWidth: 2,
-      }}
-    />
-    <LineSeries
-      dataKey="value2"
-      options={{
-        stroke: colors[3],
-        strokeWidth: 2,
-      }}
-    />
-    <Tooltip />
-  </ChartProvider>
-)
-
+export function App() {
+  return (
+    <ChartProvider height={400} data={data}>
+      <XAxis dataKey="name" />
+      <YAxis />
+      <LineSeries dataKey="value" />
+      <Tooltip />
+    </ChartProvider>
+  );
+}
 ```
 
-## Fonts
-Add your favorite hand-drawn style fonts:
+## Font
+
+Use a hand-drawn font for the chart text:
 
 ```html
-<link href="https://fonts.googleapis.com/css?family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Patrick+Hand&display=swap" rel="stylesheet" />
+
 <style>
   * {
     font-family: 'Patrick Hand', cursive;
-    font-size: 16px;
   }
 </style>
 ```
 
 ## Credits
-This project was built on top of [`d3`](https://github.com/d3) and [`roughjs`](https://github.com/pshihn/rough).
+
+Built with [D3](https://github.com/d3) and [Rough.js](https://github.com/pshihn/rough).
+
+## License
+
+[MIT](https://github.com/namitoyokota/rough-charts/blob/master/LICENSE)
