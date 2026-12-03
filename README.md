@@ -1,14 +1,12 @@
 # Rough Charts
 
-<p align="center">
-  <b>Rough Charts</b> is a responsive React chart library with a hand-drawn style.
-</p>
+**Rough Charts** is a responsive React chart library with a hand-drawn style.
 
 ## Demo
 
 <p align="center">
-  <img src="./img/screenshot1.png" height="500" alt="Rough Charts line chart" />
-  <img src="./img/screenshot2.png" height="500" alt="Rough Charts bar chart" />
+  <img src="./img/screenshot1.png" width="48%" alt="Rough Charts line chart" />
+  <img src="./img/screenshot2.png" width="48%" alt="Rough Charts bar chart" />
 </p>
 
 View the [live demo](https://namitoyokota.github.io/rough-charts/) or [Storybook](https://namitoyokota.github.io/rough-charts/?path=/docs/roughcharts--page).
