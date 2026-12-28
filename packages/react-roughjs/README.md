@@ -1,10 +1,22 @@
 # React Rough.js
 
-Draw hand-sketched SVG shapes using React 19 and Rough.js 4.6.6 or later on the 4.x line.
+Hand-sketched SVG shapes for React 19 and Rough.js 4.6.6 or later on 4.x.
+
+## Support
+
+| Requirement | Supported versions |
+| --- | --- |
+| Node.js | 24.24 or 26.15 for development and SSR |
+| React | 19.x, starting at 19.0 |
+| Rough.js | 4.6.6 or later on 4.x |
+| TypeScript | 7.0.2 or later |
+| Browsers | Current Chrome, Edge, Firefox and Safari |
 
 ```sh
 npm install react-roughjs react@19 roughjs@^4.6.6
 ```
+
+## Example
 
 ```tsx
 import { RoughProvider, Circle, Rectangle } from 'react-roughjs'
@@ -21,6 +33,6 @@ export function Shapes() {
 }
 ```
 
-Place the provider inside an SVG element. Use named imports from the package root. Both ES modules and CommonJS include TypeScript declarations.
+Place the provider inside SVG and use named root exports. ESM and CommonJS builds include TypeScript declarations.
 
 [Documentation and source](https://github.com/namitoyokota/rough-charts) · MIT

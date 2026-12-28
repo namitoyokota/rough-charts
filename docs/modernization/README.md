@@ -171,12 +171,18 @@ Append these paths to `?path=` at the Storybook root. The group and bubble examp
 
 ## 8. Document, rehearse and release
 
-- [ ] Refresh the root and both published READMEs with support tables, peer requirements, installation commands, a minimal working example for each package and links to the deployed stories.
-- [ ] Write a migration guide from the versions in phase 1 with before-and-after snippets, changed defaults, removed imports, browser requirements and SSR limitations. Include a changelog for each package.
-- [ ] Add contribution instructions covering setup, workspace commands, test fixtures, visual baseline review, adding a story, Changesets and release troubleshooting.
-- [ ] Recheck stable releases and security advisories before cutting a candidate. Update compatible dependencies, rerun the matrix and record any remaining exceptions with an owner and follow-up.
-- [ ] Verify npm ownership, repository metadata, package versions and release permissions. Configure trusted publishing where supported. Rehearse the release in a disposable registry, publishing `react-roughjs` first and then `rough-charts`.
-- [ ] Install from that registry in clean npm and pnpm projects using only documented commands. Verify the resolved drawing version, a single React instance, declarations and production rendering. Test upgrading an existing example.
-- [ ] After release approval, publish under a candidate tag, repeat the smoke tests, then promote tested versions to `latest`. Verify npm pages, Git tags, release notes and Storybook links. Record how to restore prior dist-tags and issue a corrective patch.
+- [x] Refresh root and package READMEs with support requirements, peer dependencies, installation commands, working examples and Storybook links.
+- [x] Add a migration guide from the phase 1 baseline with install changes, examples, changed defaults, supported import paths, browser notes and SSR behavior.
+- [x] Add contributor setup, workspace commands, test fixture and screenshot review guidance, story instructions, Changeset workflow and release troubleshooting.
+- [x] Add workspace and per-package changelogs plus a coordinated major Changeset for both public packages.
+- [x] Recheck workspace formatting, lint, type checks, production builds and isolated minimum/current package consumers after documentation changes.
+- [x] Rehearse from a disposable clean checkout with frozen install, full builds, type checks and a minimum package consumer. Verify packed tarball contents include declarations, license, README and changelog.
+- [ ] Recheck release-time dependency advisories and record exceptions before cutting a candidate. This is time-sensitive and must be repeated against the actual release date.
+- [ ] Confirm npm ownership, repository metadata and trusted publishing identity with the npm maintainer. Rehearse sequential publication in a disposable registry, then test fresh npm and pnpm consumers using the documented commands.
+- [ ] After approval, publish a candidate, smoke test it, promote the same versions to latest, and verify npm pages, Git tags, release notes and live Storybook links. Record dist-tag recovery and corrective patch steps.
+
+**Verification** — Root and published package documentation is current for the modernization. Formatting, lint, builds, type checks and both isolated package profiles pass. A clean temporary checkout passed frozen installation, workspace builds, type checking and the minimum consumer test. Both package dry runs include the new changelogs. No npm publication or remote account changes were made.
+
+**Remaining release gate** — npm ownership, trusted publishing, disposable registry testing, a current advisory review and candidate publication require the maintainer’s registry access and hosted CI. Do not mark Phase 8 complete or publish until these checks pass.
 
 **Done** — Both packages install from npm using their documented commands, the supported matrix is green, examples are live and a maintainer can reproduce the next release from a clean checkout.

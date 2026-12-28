@@ -48,7 +48,7 @@ function pack(directory: string): Artifact {
   for (const file of files) {
     assert.match(
       file,
-      /^(README\.md|LICENSE|package\.json|dist\/.+\.(?:[cm]?js(?:\.map)?|d\.c?ts))$/,
+      /^(README\.md|CHANGELOG\.md|LICENSE|package\.json|dist\/.+\.(?:[cm]?js(?:\.map)?|d\.c?ts))$/,
     )
   }
   pnpm(root, 'exec', 'publint', '--strict', artifact.filename)

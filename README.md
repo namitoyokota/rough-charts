@@ -1,82 +1,43 @@
 # Rough Charts
 
-**Rough Charts** is a responsive React chart library with a hand-drawn style.
+Responsive, accessible hand-drawn SVG charts for React 19.
 
 ## Demo
 
-<p align="center">
-  <img src="./img/screenshot1.png" width="48%" alt="Rough Charts line chart" />
-  <img src="./img/screenshot2.png" width="48%" alt="Rough Charts bar chart" />
-</p>
+Explore the [live Storybook](https://namitoyokota.github.io/rough-charts/?path=/docs/roughcharts--docs), or run it locally with `pnpm install --frozen-lockfile` and `pnpm storybook`.
 
-View the [live demo](https://namitoyokota.github.io/rough-charts/). To explore the examples in this checkout, run `pnpm install --frozen-lockfile` and `pnpm storybook`, then open the [local Storybook guide](http://localhost:6006/?path=/docs/roughcharts--docs).
+## Requirements
 
-## Features
+- React and React DOM 19.x, matching versions starting at 19.0
+- Node 24.24 or 26.15 for development and server-side rendering
+- Current Chrome, Edge, Firefox or Safari
+- TypeScript 7.0.2 or later for TypeScript consumers
 
-- Responsive
-- Composable chart components
-- Custom shapes
-- Written in TypeScript
+## Install
 
-## Installation
-
-```shell
-npm i rough-charts
+```sh
+npm install rough-charts react@19 react-dom@19
 ```
 
-or
-
-```shell
-yarn add rough-charts
-```
-
-## Usage
+## Example
 
 ```tsx
-import {
-  ChartProvider,
-  LineSeries,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'rough-charts';
+import { ChartProvider, XAxis, YAxis, BarSeries, Tooltip } from 'rough-charts'
 
-const data = [
-  { name: 'A', value: 30 },
-  { name: 'B', value: 90 },
-  { name: 'C', value: 50 },
-];
+const data = [{ day: 'Mon', visits: 30 }, { day: 'Tue', visits: 90 }]
 
-export function App() {
+export function Visits() {
   return (
-    <ChartProvider height={400} data={data}>
-      <XAxis dataKey="name" />
+    <ChartProvider title="Daily visits" height={300} data={data}>
+      <XAxis dataKey="day" />
       <YAxis />
-      <LineSeries dataKey="value" />
+      <BarSeries dataKey="visits" options={{ fill: '#559bcb' }} />
       <Tooltip />
     </ChartProvider>
-  );
+  )
 }
 ```
 
-## Font
+Give the parent a measurable size when width is omitted. Server rendering emits initial SVG, while sizing and tooltip portals need browser hydration with matching initial data. See the [migration guide](docs/modernization/migration.md), [contribution guide](CONTRIBUTING.md) and [release rehearsal](docs/modernization/release.md).
 
-Use a hand-drawn font for the chart text:
-
-```html
-<link href="https://fonts.googleapis.com/css?family=Patrick+Hand&display=swap" rel="stylesheet" />
-
-<style>
-  * {
-    font-family: 'Patrick Hand', cursive;
-  }
-</style>
-```
-
-## Credits
-
-Built with [D3](https://github.com/d3) and [Rough.js](https://github.com/pshihn/rough).
-
-## License
-
-[MIT](https://github.com/namitoyokota/rough-charts/blob/master/LICENSE)
+[MIT license](LICENSE)

@@ -47,7 +47,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "description": "Hand-drawn SVG shapes for React with Rough.js.",
   "engines": {

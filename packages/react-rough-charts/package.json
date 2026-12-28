@@ -66,7 +66,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "description": "Composable, responsive React charts with hand-drawn SVG marks.",
   "engines": {
