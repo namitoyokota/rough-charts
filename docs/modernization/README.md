@@ -1,10 +1,103 @@
 # Modernization of Rough Charts
 
-1. Define the supported Node.js, React, TypeScript, and browser versions, along with compatibility and API stability goals for both packages.
-2. Upgrade React, React DOM, TypeScript, D3, Rough.js, and their type packages to current stable compatible releases, then resolve API and typing changes across both libraries.
-3. Replace the legacy Lerna, Yarn, Microbundle, and Parcel setup with a maintained workspace, package manager, and build toolchain that fits the monorepo.
-4. Modernize the chart and drawing components around current React and TypeScript practices while preserving the public API where practical and documenting any breaking changes.
-5. Configure production builds to publish correct ESM, CommonJS, and type entry points, explicit package exports, and only the runtime dependencies each package needs.
-6. Migrate the Storybook stories and documentation to a supported Storybook version and make the examples work with the modernized packages.
-7. Add focused unit and integration tests for rendering, interactions, and package entry points, and run tests, type checks, linting, and builds in CI on supported Node.js versions.
-8. Refresh installation, usage, migration, and contribution documentation, then verify clean package installation and publishing workflows for both packages.
+Ship a tested pair of npm packages that existing users can migrate to without losing the hand-drawn appearance or chart interactions.
+
+| Workspace | Published name | Starting version in this repo |
+| --- | --- | --- |
+| [Drawing primitives](../../packages/react-roughjs) | `react-roughjs` | `0.1.3-alpha.0` |
+| [Chart components](../../packages/react-rough-charts) | `rough-charts` | `0.5.0` |
+
+Keep the eight phases below as review milestones. Start with phase 1, then complete the first two tasks in phase 3 before installing the phase 2 upgrades. Build and test the drawing package first. Add regression tests alongside each change and consolidate them in CI in phase 7. Check off tasks only when the corresponding change is verified.
+
+## 1. Define support and capture current behavior
+
+Proposed support targets as of December 2026. Confirm these against the selected tools before announcing support.
+
+| Surface | Target | Verification |
+| --- | --- | --- |
+| Node.js | 26 LTS for development and releases, 24 and 26 LTS for consumers | Run CI on both lines and document minimum patches |
+| React and React DOM | Matching 19.x releases, develop on 19.3 | Test the lowest declared peer pair and latest stable pair |
+| TypeScript | 7.0 minimum for consumers, 7.1 for development | Compile consumer fixtures with both versions |
+| Browsers | Latest two stable Chrome, Edge, Firefox and Safari releases, including iOS Safari | Record tested versions and any gaps before release |
+
+- [ ] Verify the [Node release schedule](https://nodejs.org/en/about/previous-releases), [React releases](https://react.dev/versions) and [TypeScript releases](https://www.typescriptlang.org/). Record exact versions, browser targets and the reason for each minimum in the support policy.
+- [ ] Compare the last published tarballs with both `src/index.tsx` files. Inventory value and type exports, props, defaults, event payloads, deep imports and UMD usage. Include the chart package's `Circle` and `Rectangle` re-exports.
+- [ ] Save representative bar, line, area, circle, arc and composed examples with fixed data and dimensions. Capture screenshots and interaction results from the existing demo or an isolated legacy build. Record anything that cannot be reproduced.
+- [ ] Preserve package names, named imports and composition patterns. Document every exception with a replacement and versioning decision, including the React 16 support drop and any removed distribution formats.
+
+**Exit check** — A reviewer can identify supported environments, compare old and new examples and tell which consumer changes are intentional.
+
+## 2. Upgrade the runtime and types
+
+- [ ] After the workspace bootstrap, resolve the latest mutually compatible stable versions from npm. Record old and new versions, commit the lockfile and explain any temporary pins with a removal condition. Exclude prereleases from the baseline.
+- [ ] Upgrade React, React DOM, their matching types, TypeScript and Node types together. Align both packages on a single development copy of React. Separate library, test and Storybook compiler settings.
+- [ ] Upgrade `d3-array`, `d3-scale`, `d3-shape` and the corresponding type packages where needed. Check nullable extents, band lookups, scale generics, path generators and arc inputs against the fixtures.
+- [ ] Upgrade Rough.js in both workspaces. Replace the `roughjs/dist/rough.umd` runtime import and audit `roughjs/src/core` and `roughjs/src/svg` type imports. Isolate unavoidable internal paths and verify them against the published package.
+- [ ] Fix compile errors from the upgrades, including explicit children, initialized refs and type-only exports. Track behavioral changes for phase 4. Audit obsolete dependencies and resolve peer warnings without forced installs.
+
+**Exit check** — Both library sources type-check with the selected versions and a local chart renders through the upgraded drawing package.
+
+## 3. Replace the legacy toolchain
+
+- [ ] **Bootstrap before phase 2.** Pin pnpm in `packageManager`, set the development Node version, add `pnpm-workspace.yaml` for `packages/*` and give the private root a distinct name. Link `react-roughjs` with `workspace:^`. Verify resolution points to this checkout.
+- [ ] **Bootstrap before phase 2.** Create one root `pnpm-lock.yaml` and verify a fresh frozen install. Keep the old build configuration available for comparison until the replacement builds pass.
+- [ ] Configure [tsdown](https://tsdown.dev/options/output-format) for both library entry points, declarations and watch mode. Use Vite for Storybook and consumer examples. Replace Microbundle and Parcel, and ensure watch mode rebuilds downstream examples.
+- [ ] Share a strict TypeScript base with automatic JSX, explicit module resolution and separate output directories. Audit the root declaration shim and remove ambient workarounds once real types resolve.
+- [ ] Replace the legacy ESLint preset with flat config, typescript-eslint and React Hooks rules. Add formatting checks. Review old Husky and Commitizen hooks so installs and CI never require an interactive terminal.
+- [ ] Provide root scripts for `dev`, `build`, `typecheck`, `lint` and `format:check`. Add test and Storybook scripts as those phases land. Replace Lerna versioning with Changesets and configure dependent package updates. Once dependency-ordered builds pass, remove `yarn.lock`, Lerna configuration and superseded scripts.
+
+**Exit check** — From a fresh clone, `pnpm install --frozen-lockfile`, `pnpm build` and `pnpm dev` work without globally installed legacy tools.
+
+## 4. Modernize drawing and chart components
+
+- [ ] Follow the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide). Replace function component `defaultProps` with parameter defaults. Test omitted, undefined, zero and false values, particularly margins, opacity and tooltip options.
+- [ ] Refactor `RoughProvider`, `useDrawEffect` and `useShallowEqual`. Keep DOM mutations in effects, preserve SVG stacking order and remove visible nodes, invisible hit targets and listeners on redraw and unmount. Verify changed callbacks take effect without changing geometry.
+- [ ] Type drawing arguments, SVG refs, chart data keys, contexts and event payloads. Remove unsafe casts where possible. Rename `LinerPath.tsx` internally while preserving the `LinearPath` export.
+- [ ] Review `ChartProvider`, `withChartProvider` and `useChartContext` for stale closures, repeated series registration and mutations of caller-owned scales. Handle container resizing, zero dimensions, empty data, negative values and custom domains.
+- [ ] Guard browser-only access in providers and `Tooltip`. Render a stable server-side container, hydrate without warnings and mount portals only when the DOM is available.
+- [ ] Check accessible chart names and descriptions, keyboard access to interactive marks, tooltip focus and dismissal, and touch behavior. Keep decorative drawing paths out of the accessibility tree.
+
+**Exit check** — Under Strict Mode, mount, update, resize and unmount the baseline examples without duplicate marks, stale callbacks or leaked listeners. Review visual differences against phase 1.
+
+## 5. Publish reliable package entry points
+
+- [ ] Emit ESM `index.js` under `"type": "module"`, CommonJS `index.cjs` and matching `.d.ts` and `.d.cts` declarations in each `dist/`. Map `exports["."]` to separate `import` and `require` branches with `types` first in each. Align `main`, `module` and `types` fallbacks.
+- [ ] Keep React and its JSX runtime external. Declare React as a peer in both packages and React DOM where used. Verify Rough.js ownership, remove runtime docgen loaders and ensure every public declaration dependency resolves for consumers.
+- [ ] Test D3 interoperability in CommonJS. Bundle incompatible ESM-only modules into that output if needed, check licenses and inspect bundle size. Verify tree shaking before declaring modules free of side effects.
+- [ ] Implement the phase 1 decision on deep imports and UMD. Remove stale `unpkg` or `source` fields if their targets are absent. Replace broad ignore rules with a publish allowlist for builds, license and package documentation.
+- [ ] Pack each workspace with pnpm. Inspect manifests for valid published dependency ranges, missing files and local paths. Run publint and Are the Types Wrong? on the artifacts.
+
+**Exit check** — Outside the monorepo, import and require both tarballs, compile TypeScript fixtures with NodeNext and bundler resolution, and render a Vite production app without workspace aliases.
+
+## 6. Migrate Storybook and examples
+
+- [ ] Create a fresh stable [Storybook React with Vite](https://storybook.js.org/docs/get-started/frameworks/react-vite) setup. Replace the Storybook 5 Webpack config, presets, loaders and obsolete add-ons with typed main and preview configuration.
+- [ ] Convert JSX and TSX stories to typed Component Story Format with args and controls. Move the overview and styling pages from `.stories.mdx` to standalone MDX referencing stories. Preserve useful navigation and document changed links.
+- [ ] Replace `generateCodeString.js` and `code.json` with verified source examples. Import from public package names and confirm copied examples compile.
+- [ ] Cover both providers, drawing primitives, axes, series, composed charts, roughness, fills, responsive sizing and tooltip interactions. Add keyboard and empty-state examples.
+- [ ] Add `pnpm storybook` and `pnpm build-storybook`. Serve the static output at the intended GitHub Pages subpath and check assets, direct links, controls and browser console errors.
+
+**Exit check** — Every migrated story opens in development and in the static build. Compare representative examples with the saved baseline.
+
+## 7. Automate regression checks and CI
+
+- [ ] Use Vitest for scale domains, margins, geometry and data transformations. Use React Testing Library for context errors, prop changes, event cleanup and tooltip portals.
+- [ ] Use Playwright for actual SVG layout, resize, hover, click, touch, keyboard and hydration checks in Chromium, Firefox and WebKit. Supplement with real Safari and Edge checks for the support matrix.
+- [ ] Stabilize visual tests with fixed Rough.js seeds, fonts, viewport and data. Assert geometry and behavior separately. Require review of screenshot changes.
+- [ ] Automate phase 5 tarball tests in isolated fixtures, including installation of the matching local drawing tarball for the chart dependency. Exercise minimum and current React and TypeScript versions.
+- [ ] Replace the Node 13 workflow in [nodejs.yml](../../.github/workflows/nodejs.yml) with maintained GitHub Actions, pnpm caching and frozen installs. Run formatting, lint, type checks, tests and both builds on Node 24 and 26 for pull requests and default-branch pushes.
+- [ ] Run browser and package checks against built artifacts. Upload failure traces and screenshot diffs. Separate Pages deployment from validation, use minimal permissions and deploy only successful default-branch builds.
+
+**Exit check** — A clean pull request passes every required job. Confirm a broken export and a duplicate event handler each fail the relevant test before removing the deliberate failures.
+
+## 8. Document, rehearse and release
+
+- [ ] Refresh the root and both published READMEs with support tables, peer requirements, installation commands, a minimal working example for each package and links to the deployed stories.
+- [ ] Write a migration guide from the versions in phase 1 with before-and-after snippets, changed defaults, removed imports, browser requirements and SSR limitations. Include a changelog for each package.
+- [ ] Add contribution instructions covering setup, workspace commands, test fixtures, visual baseline review, adding a story, Changesets and release troubleshooting.
+- [ ] Recheck stable releases and security advisories before cutting a candidate. Update compatible dependencies, rerun the matrix and record any remaining exceptions with an owner and follow-up.
+- [ ] Verify npm ownership, repository metadata, package versions and release permissions. Configure trusted publishing where supported. Rehearse the release in a disposable registry, publishing `react-roughjs` first and then `rough-charts`.
+- [ ] Install from that registry in clean npm and pnpm projects using only documented commands. Verify the resolved drawing version, a single React instance, declarations and production rendering. Test upgrading an existing example.
+- [ ] After release approval, publish under a candidate tag, repeat the smoke tests, then promote tested versions to `latest`. Verify npm pages, Git tags, release notes and Storybook links. Record how to restore prior dist-tags and issue a corrective patch.
+
+**Done** — Both packages install from npm using their documented commands, the supported matrix is green, examples are live and a maintainer can reproduce the next release from a clean checkout.
