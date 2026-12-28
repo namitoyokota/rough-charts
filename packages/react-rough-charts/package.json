@@ -1,7 +1,6 @@
 {
   "name": "rough-charts",
   "version": "0.5.0",
-  "source": "src/index.tsx",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -13,7 +12,11 @@
     "build-storybook": "tsc -p .storybook && storybook build",
     "test:components": "playwright test --config tests/playwright.config.ts"
   },
-  "repository": "https://github.com/beizhedenglong/rough-charts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/namitoyokota/rough-charts.git",
+    "directory": "packages/react-rough-charts"
+  },
   "author": "https://github.com/beizhedenglong",
   "license": "MIT",
   "peerDependencies": {
@@ -52,5 +55,15 @@
         "default": "./dist/index.cjs"
       }
     }
-  }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "description": "Composable, responsive React charts with hand-drawn SVG marks.",
+  "engines": {
+    "node": "^24.24.0 || ^26.15.1"
+  },
+  "sideEffects": false
 }

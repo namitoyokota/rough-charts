@@ -1,7 +1,8 @@
-import type rough from 'roughjs'
+// Read the declared default explicitly. NodeNext can otherwise infer the CJS namespace.
+type RoughFactory = (typeof import('roughjs'))['default']
 
-export type RoughSVG = ReturnType<typeof rough.svg>
-export type RoughConfig = NonNullable<Parameters<typeof rough.svg>[1]>
+export type RoughSVG = ReturnType<RoughFactory['svg']>
+export type RoughConfig = NonNullable<Parameters<RoughFactory['svg']>[1]>
 type Options = NonNullable<RoughConfig['options']>
 
 export type Point = [number, number]

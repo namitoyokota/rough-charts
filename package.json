@@ -19,15 +19,18 @@
     "version-packages": "changeset version && pnpm install --lockfile-only",
     "storybook": "pnpm build:libs && pnpm --filter rough-charts run storybook",
     "build-storybook": "pnpm build:libs && pnpm --filter rough-charts run build-storybook",
-    "test:components": "pnpm build:libs && pnpm --filter rough-charts run test:components"
+    "test:components": "pnpm build:libs && pnpm --filter rough-charts run test:components",
+    "test:packages": "pnpm build:libs && pnpm --filter rough-charts exec node tests/packages.ts"
   },
   "devDependencies": {
-    "typescript": "7.1.2",
-    "@types/node": "26.6.12",
+    "@arethetypeswrong/cli": "^0.18.6",
     "@changesets/cli": "3.2.0",
     "@rough-charts/lint": "workspace:*",
+    "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "prettier": "3.10.3",
-    "tsdown": "0.23.13"
+    "publint": "^0.3.25",
+    "tsdown": "0.23.13",
+    "typescript": "7.1.2"
   }
 }

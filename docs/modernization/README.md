@@ -100,17 +100,31 @@ All nine [browser tests](../../packages/react-rough-charts/tests/components.spec
 - Series use string keys of their row type. The default band scale uses category labels. Custom scales retain their original domains and ranges outside the chart. Nonpositive pie values do not produce interactive slices.
 - The server emits a chart container. Drawing paths appear after hydration. Touch checks used browser emulation, and screen-reader behavior still needs manual review.
 
-**Next step** — Verify package contents and entry points in phase 5.
-
 ## 5. Publish reliable package entry points
 
-- [ ] Emit ESM `index.js` under `"type": "module"`, CommonJS `index.cjs` and matching `.d.ts` and `.d.cts` declarations in each `dist/`. Map `exports["."]` to separate `import` and `require` branches with `types` first in each. Align `main`, `module` and `types` fallbacks.
-- [ ] Keep React and its JSX runtime external. Declare React as a peer in both packages and React DOM where used. Verify Rough.js ownership, remove runtime docgen loaders and ensure every public declaration dependency resolves for consumers.
-- [ ] Test D3 interoperability in CommonJS. Bundle incompatible ESM-only modules into that output if needed, check licenses and inspect bundle size. Verify tree shaking before declaring modules free of side effects.
-- [ ] Implement the phase 1 decision on deep imports and UMD. Remove stale `unpkg` or `source` fields if their targets are absent. Replace broad ignore rules with a publish allowlist for builds, license and package documentation.
-- [ ] Pack each workspace with pnpm. Inspect manifests for valid published dependency ranges, missing files and local paths. Run publint and Are the Types Wrong? on the artifacts.
+**Complete.** Verified local npm tarballs on Node 24.24.0 and 26.15.1. Package versions remain unchanged. Publication belongs to phase 8.
 
-**Exit check** — Outside the monorepo, import and require both tarballs, compile TypeScript fixtures with NodeNext and bundler resolution, and render a Vite production app without workspace aliases.
+- [x] Verify the root export conditions, declaration order and legacy fallbacks in [rough-charts](../../packages/react-rough-charts/package.json) and [react-roughjs](../../packages/react-roughjs/package.json). ESM uses `dist/index.js` and `index.d.ts`. CommonJS uses `dist/index.cjs` and `index.d.cts`.
+- [x] Keep package dependencies external in [tsdown](../../tsdown.config.ts), including React and its JSX runtime. Both libraries peer on React. Only charts peer on React DOM. Charts supply Rough.js to the drawing library and ship the D3 scale and shape types referenced by public declarations.
+- [x] Verify CommonJS loading of ESM-only D3 on both supported Node releases. D3 array, scale and shape use ISC licenses. Rough.js and shallowequal use MIT. All remain external. Preserve component modules for tree shaking and mark both packages side-effect free.
+- [x] Restrict imports to the package root. Retire UMD and remove stale source paths. Replace the ignore files with allowlists for dist, README and LICENSE alongside the package manifest. Verify the root MIT license is included by pnpm.
+- [x] Run strict publint and Are the Types Wrong? against both archives. Check the packed dependency range, reject workspace paths and verify all 13 chart exports and 11 drawing exports in both module systems.
+
+### Repeat the package checks
+
+Run `pnpm test:packages` after installing Playwright Chromium as described in phase 4. To use an existing Chrome installation, run `PLAYWRIGHT_CHANNEL=chrome pnpm test:packages`. The [test runner](../../packages/react-rough-charts/tests/packages.ts) packs both libraries and installs them in a temporary directory with strict peer checks. It overrides the transitive drawing dependency with the matching tarball so a published copy cannot mask a failure.
+
+The [consumer fixture](../../tools/consumer) compiles with TypeScript 7.1.2 under NodeNext and bundler resolution, executes import and require, and runs a minified Vite build without workspace aliases. Chrome rendered the standalone circle and chart and verified the bar tooltip. The fixture excludes unused arc, area, line and linear path components. Explicitly referencing the declared Rough.js default export fixed a NodeNext declaration error that the standalone package validators missed.
+
+| Measurement | Result |
+| --- | ---: |
+| react-roughjs tarball with source maps | 14,763 bytes |
+| rough-charts tarball with source maps | 34,035 bytes |
+| Minified consumer JavaScript after gzip, including React and React DOM | 89,801 bytes |
+
+These measurements describe this build. Rerun the checks when dependency versions or build settings change.
+
+**Next step** — Migrate the legacy stories and documentation in phase 6.
 
 ## 6. Migrate Storybook and examples
 
