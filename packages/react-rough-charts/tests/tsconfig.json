@@ -1,5 +1,12 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "rough-charts": ["../src/index.tsx"],
+      "react-roughjs": ["../../react-roughjs/src/index.tsx"]
+    }
+  },
   "include": ["./**/*.tsx", "./**/*.ts"]
 }

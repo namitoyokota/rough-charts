@@ -1,13 +1,17 @@
+import { withPage } from './diagnostics.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { chromium } from '@playwright/test'
+
 import { preview } from 'vite'
 
 const root = resolve(import.meta.dirname, '../../..')
+const profile = process.argv[2] ?? 'current'
+assert(profile === 'minimum' || profile === 'current')
+const minimum = profile === 'minimum'
 const consumer = mkdtempSync(join(tmpdir(), 'rough-charts-consumer-'))
 const read = (file: string) => readFileSync(file, 'utf8')
 const pnpm = (cwd: string, ...args: string[]) =>
@@ -65,13 +69,13 @@ function install(charts: Artifact, drawing: Artifact) {
   const dependencies = {
     'rough-charts': local(charts),
     'react-roughjs': local(drawing),
-    react: deps.react,
-    'react-dom': deps['react-dom'],
+    react: minimum ? '19.0.0' : deps.react,
+    'react-dom': minimum ? '19.0.0' : deps['react-dom'],
     roughjs: shapes.roughjs,
-    '@types/react': deps['@types/react'],
-    '@types/react-dom': deps['@types/react-dom'],
+    '@types/react': minimum ? '19.0.0' : deps['@types/react'],
+    '@types/react-dom': minimum ? '19.0.0' : deps['@types/react-dom'],
     '@types/node': tools['@types/node'],
-    typescript: tools.typescript,
+    typescript: minimum ? '7.0.2' : tools.typescript,
     vite: deps.vite,
   }
   cpSync(join(root, 'tools/consumer'), consumer, { recursive: true })
@@ -167,9 +171,7 @@ async function checkConsumer() {
     preview: { host: '127.0.0.1', port: 0 },
   })
   try {
-    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
-    try {
-      const page = await browser.newPage()
+    await withPage('packages-' + profile, async (page) => {
       const errors: string[] = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(server.resolvedUrls!.local[0])
@@ -181,9 +183,7 @@ async function checkConsumer() {
       await page.getByRole('img', { name: 'Monday visits: 30' }).hover()
       await page.getByRole('tooltip').getByText('visits: 30').waitFor()
       assert.deepEqual(errors, [])
-    } finally {
-      await browser.close()
-    }
+    })
   } finally {
     await server.close()
   }
@@ -194,7 +194,7 @@ try {
   const charts = pack('react-rough-charts')
   install(charts, drawing)
   await checkConsumer()
-  console.log('Package checks passed on', process.version)
+  console.log('Package checks passed on', process.version, profile)
 } finally {
   rmSync(consumer, { recursive: true, force: true })
 }

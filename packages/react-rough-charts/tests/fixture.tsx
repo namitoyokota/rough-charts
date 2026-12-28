@@ -11,7 +11,7 @@ import {
   ArcSeries,
   Tooltip,
   Rectangle,
-} from '../src'
+} from 'rough-charts'
 
 export const series = {
   Bar: BarSeries,
@@ -41,6 +41,7 @@ export function fixture({ kind, mode, callback }: Settings) {
   return (
     <React.StrictMode>
       <ChartProvider
+        options={{ seed: 42 }}
         title="Results"
         description="Four samples"
         data={

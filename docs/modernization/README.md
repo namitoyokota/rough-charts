@@ -157,14 +157,17 @@ Append these paths to `?path=` at the Storybook root. The group and bubble examp
 
 ## 7. Automate regression checks and CI
 
-- [ ] Use Vitest for scale domains, margins, geometry and data transformations. Use React Testing Library for context errors, prop changes, event cleanup and tooltip portals.
-- [ ] Use Playwright for actual SVG layout, resize, hover, click, touch, keyboard and hydration checks in Chromium, Firefox and WebKit. Supplement with real Safari and Edge checks for the support matrix.
-- [ ] Stabilize visual tests with fixed Rough.js seeds, fonts, viewport and data. Assert geometry and behavior separately. Require review of screenshot changes.
-- [ ] Automate phase 5 tarball tests in isolated fixtures, including installation of the matching local drawing tarball for the chart dependency. Exercise minimum and current React and TypeScript versions.
-- [ ] Expand the development Node workflow in [nodejs.yml](../../.github/workflows/nodejs.yml) with maintained GitHub Actions, pnpm caching and frozen installs. Run formatting, lint, type checks, tests and both builds on Node 24 and 26 for pull requests and default-branch pushes.
-- [ ] Run browser and package checks against built artifacts. Upload failure traces and screenshot diffs. Separate Pages deployment from validation, use minimal permissions and deploy only successful default-branch builds.
+- [x] Use Vitest for scale domains, margins, geometry and data transformations. Use React Testing Library for missing context, prop changes, event cleanup and tooltip portals.
+- [x] Use Playwright for SVG layout, resize, hover, click, touch, keyboard, hydration and unmount checks in Chromium, Firefox and WebKit. Run Edge from its installed browser channel. A local native Safari smoke test confirmed SVG marks, focus tooltip and Escape dismissal.
+- [x] Stabilize six Chromium screenshots with fixed Rough.js seeds, a bundled font, viewport and chart data. Keep geometry and behavior assertions separate. Playwright compares approved baselines and saves failure screenshots, diffs and traces. Pull requests call for review of changed images.
+- [x] Automate isolated phase 5 tarball checks with the matching local drawing package. Run React and React DOM 19.0.0 with TypeScript 7.0.2 and the current workspace React and TypeScript versions.
+- [x] Expand [nodejs.yml](../../.github/workflows/nodejs.yml) for Node 24.24.0 and 26.15.1 with frozen pnpm installs, cache, formatting, lint, type checks, tests and production builds. Run all checks on pull requests and default branch pushes. Both complete local runs passed.
+- [x] Run browser and package checks against built artifacts. Retain browser failure screenshots and traces as workflow artifacts. Make Pages deployment a separate, least-permission job after successful default-branch validation.
+- [x] Verify both failure controls in disposable copies. A missing package export failed publint. A duplicate click handler failed the event cleanup test. The deliberate faults were kept outside the working tree.
 
-**Exit check** — A clean pull request passes every required job. Confirm a broken export and a duplicate event handler each fail the relevant test before removing the deliberate failures.
+**Verification** — Vitest and React Testing Library passed 9 tests. The browser suite passed 33 tests on each supported Node version across Chromium, Firefox and WebKit, and 11 on Edge. Six seeded Chromium screenshots were reviewed locally. Both minimum and current isolated package profiles passed on Node 24.24.0 and 26.15.1. Formatting, lint, type checks, production builds, Storybook checks and both package profiles passed in complete local runs. Native Safari passed a local rendering and keyboard smoke test.
+
+**Hosted follow-up** — The GitHub Actions jobs and Pages deployment need a pushed branch and successful hosted run. Screenshot changes need reviewer approval in the pull request. These external checks cannot be completed from the local workspace, so phase 7 is ready for a pull request and phase 8 can proceed after hosted CI passes.
 
 ## 8. Document, rehearse and release
 

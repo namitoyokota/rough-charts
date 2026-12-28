@@ -1,13 +1,11 @@
+import { withPage } from './diagnostics.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { preview } from 'vite'
 
 async function check(base: string) {
-  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
-  try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
-    page.setDefaultTimeout(10000)
+  await withPage('storybook', async (page) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => {
@@ -74,9 +72,7 @@ async function check(base: string) {
     )
     assert.deepEqual(errors, [])
     console.log(base, stories.length, 'stories and', docs.length, 'docs pages passed')
-  } finally {
-    await browser.close()
-  }
+  })
 }
 
 const devUrl = process.env.STORYBOOK_URL

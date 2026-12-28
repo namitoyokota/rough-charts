@@ -1,3 +1,4 @@
+import '@fontsource/patrick-hand/latin-400.css'
 import { hydrateRoot } from 'react-dom/client'
 import { fixture, xScale, yScale, type Settings } from './fixture'
 

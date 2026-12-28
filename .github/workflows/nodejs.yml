@@ -9,19 +9,65 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.24.0', '26.15.1']
     env:
       STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
         with:
-          node-version-file: .nvmrc
-      - uses: pnpm/action-setup@v4
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint
-      - run: pnpm typecheck
       - run: pnpm build
-      - run: pnpm build-storybook
+      - run: pnpm typecheck
+      - run: pnpm --filter rough-charts run test
+      - run: pnpm --filter rough-charts run build-storybook
+      - run: pnpm --filter rough-charts exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm --filter rough-charts run test:components
+      - run: pnpm --filter rough-charts exec node tests/storybook.ts
+      - run: pnpm --filter rough-charts exec node tests/packages.ts minimum
+      - run: pnpm --filter rough-charts exec node tests/packages.ts current
+      - name: Check Microsoft Edge
+        if: matrix.node == '26.15.1'
+        env:
+          PLAYWRIGHT_CHANNEL: msedge
+        run: |
+          pnpm --filter rough-charts exec playwright install msedge
+          pnpm --filter rough-charts run test:components
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-failures-${{ matrix.node }}
+          path: packages/react-rough-charts/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && matrix.node == '26.15.1'
+        with:
+          path: packages/react-rough-charts/storybook-static
+
+  deploy:
+    needs: validate
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
