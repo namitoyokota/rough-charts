@@ -1,9 +1,9 @@
 {
   "extends": "../tsconfig.build.json",
   "compilerOptions": {
-    "rootDir": ".",
+    "rootDir": "..",
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node", "vite/client"]
   },
-  "include": ["./*.ts", "./*.tsx"]
+  "include": ["./*.ts", "../stories/**/*.tsx", "../stories/**/*.ts"]
 }

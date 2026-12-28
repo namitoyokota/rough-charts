@@ -1,51 +1,27 @@
-import * as React from 'react'
-import * as d3Scale from 'd3-scale'
-import {
-  LineSeries, Tooltip,
-  ChartProvider, XAxis, YAxis,
-} from '../src'
-import { colors } from './colors'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { ChartProvider, XAxis, YAxis, BarSeries, Y0, Tooltip } from 'rough-charts'
+import { chartControls, type ChartArgs } from './shared'
 
-
-export default {
-  title: 'XAxis',
-  component: XAxis,
-}
-
-
-const data = [
-  { name: 'A', value1: -30, value2: -30 },
-  { name: 'A', value1: 0, value2: 20 },
-  { name: 'D', value1: 40, value2: 15 },
-  { name: 'C', value1: 50, value2: 23 },
-  { name: 'E', value1: 70, value2: 39 },
-  { name: 'B', value1: 90, value2: 17 },
-  { name: 'H', value1: 100, value2: 31 },
+export default { title: 'Axes/XAxis', id: 'xaxis', ...chartControls } satisfies Meta<ChartArgs>
+const changes = [
+  { name: 'Mon', change: -15 },
+  { name: 'Tue', change: 24 },
+  { name: 'Wed', change: -20 },
+  { name: 'Thu', change: 14 },
 ]
-
-const xScale = d3Scale.scaleLinear().domain([-50, 100])
-
-export const SetStartFrom = props => (
-  <ChartProvider
-    height={400}
-    data={data}
-    xScale={xScale}
-    {...props}
-  >
-    <XAxis
-      dataKey="value1"
-      startFromY={0}
-    />
-    <YAxis />
-    <LineSeries
-      dataKey="value2"
-      options={{
-        stroke: colors[0],
-        strokeWidth: 2,
-      }}
-    />
-    <Tooltip>
-      {item => `(${item.value1}, ${item.value2})`}
-    </Tooltip>
-  </ChartProvider>
-)
+export const SetStartFrom: StoryObj<ChartArgs> = {
+  render: (args) => (
+    <ChartProvider
+      title="Daily change"
+      height={args.height}
+      data={changes}
+      options={{ roughness: args.roughness, seed: 42 }}
+    >
+      <BarSeries dataKey="change" options={{ fill: args.color }} />
+      <XAxis dataKey="name" startFromY={0} />
+      <YAxis />
+      <Y0 />
+      <Tooltip />
+    </ChartProvider>
+  ),
+}

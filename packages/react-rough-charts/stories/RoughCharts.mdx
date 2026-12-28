@@ -1,0 +1,47 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks'
+import * as Examples from './Examples.stories'
+import * as Composed from './ComposeSeries.stories'
+
+<Meta title="RoughCharts" />
+
+# Rough Charts
+
+Build a hand-drawn SVG chart by nesting axes and series inside a `ChartProvider`.
+Hover over a point or press Tab to inspect its value. Press Escape to dismiss the tooltip.
+
+<Canvas of={Examples.DailyVisits} sourceState="shown" />
+
+## Install
+
+Use matching versions of React and React DOM.
+
+```sh
+npm install rough-charts react@19 react-dom@19
+```
+
+The provider measures its parent when you omit the width. Give it a height or put it inside a container with a defined height. Try the [responsive example](?path=/story/chartprovider--responsive) and adjust the parent width in Controls.
+
+## Combine series
+
+Here the bars show values and the red line shows the trend. Both series share one pair of axes. Switch to the [composed chart](?path=/story/compose-series-in-rough-charts--basic) to adjust the color and roughness.
+
+<Canvas of={Composed.Basic} sourceState="none" />
+
+## Choose a chart
+
+| To compare                       | Try                                                                                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Multiple values in each category | [Grouped bars](?path=/story/barseries--grouped) or [stacked areas](?path=/story/areaseries--stacked)                                          |
+| Change over time                 | [Step and smooth curves](?path=/story/lineseries--with-customized-curve) or [a time scale](?path=/story/chartprovider--with-customized-scale) |
+| Shares of a total                | [Two concentric rings](?path=/story/arcseries--two-level) or [variable radii](?path=/story/arcseries--with-customized-shape)                  |
+| Two measurements per observation | [Bubbles](?path=/story/circleseries--bubbles)                                                                                                 |
+
+## Explore
+
+- [Select bars with a keyboard or pointer](?path=/story/barseries--with-event-handler)
+- [Customize the tooltip](?path=/story/tooltip--advanced)
+- [Choose fills and strokes](?path=/docs/style--docs)
+- [Draw individual SVG shapes](?path=/story/drawing-roughprovider--primitives)
+
+These examples use Patrick Hand for chart labels. The library inherits your application's font.
+Rough Charts uses [D3](https://d3js.org/) for scales and geometry and [Rough.js](https://roughjs.com/) for drawing.

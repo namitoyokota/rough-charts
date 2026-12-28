@@ -1,106 +1,55 @@
-import * as React from 'react'
-import {
-  ArcSeries, Tooltip,
-  ChartProvider, Arc,
-} from '../src'
-import { colors } from './colors'
-
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Arc, ArcSeries } from 'rough-charts'
+import { Frame, chartControls, palette, type ChartArgs, type Sample } from './shared'
 
 export default {
-  title: 'ArcSeries',
-  component: ArcSeries,
+  title: 'Charts/ArcSeries',
+  id: 'arcseries',
+  ...chartControls,
+} satisfies Meta<ChartArgs>
+type Story = StoryObj<ChartArgs>
+export const Basic: Story = {
+  render: (args) => (
+    <Frame {...args} axes={false} title="Value shares">
+      <ArcSeries dataKey="value" options={{ fill: args.color }} />
+    </Frame>
+  ),
 }
-
-const data = [
-  { name: 'A', value1: 30, value2: 35 },
-  { name: 'B', value1: 40, value2: 17 },
-  { name: 'C', value1: 50, value2: 23 },
-  { name: 'D', value1: 60, value2: 15 },
-  { name: 'E', value1: 70, value2: 39 },
-  { name: 'E', value1: 80, value2: 38 },
-  { name: 'G', value1: 90, value2: 25 },
-  { name: 'H', value1: 100, value2: 31 },
-  { name: 'I', value1: 110, value2: 32 },
-]
-
-export const Basic = props => (
-  <ChartProvider
-    height={400}
-    data={data}
-    margin={{ top: 30, left: 0 }}
-    {...props}
-  >
-    <ArcSeries
-      dataKey="value2"
-      padAngle={Math.PI / 20}
-      options={{ fill: colors[0] }}
-    />
-    <Tooltip />
-  </ChartProvider>
-)
-
-export const TwoLevel = props => (
-  <ChartProvider
-    height={400}
-    data={data}
-    margin={{ top: 30, left: 0 }}
-    {...props}
-  >
-    <ArcSeries
-      dataKey="value1"
-      innerRadiusPercent={0.8}
-    >
-      {(item, itemProps, index) => (
-        <Arc
-          key={index}
-          {...itemProps}
-          options={{ fill: colors[index % colors.length] }}
-        />
-      )}
-    </ArcSeries>
-    <ArcSeries
-      dataKey="value2"
-      outerRadiusPercent={0.5}
-    >
-      {(item, itemProps, index) => (
-        <Arc
-          key={index}
-          {...itemProps}
-          options={{ fill: colors[index % colors.length] }}
-        />
-      )}
-    </ArcSeries>
-    <Tooltip />
-  </ChartProvider>
-)
-
-export const WithCustomizedShape = props => (
-  <ChartProvider
-    height={400}
-    data={data}
-    margin={{ top: 30, left: 0 }}
-    {...props}
-  >
-    <ArcSeries
-      dataKey="value1"
-    >
-      {
-        (item, itemProps, index) => (
+export const TwoLevel: Story = {
+  render: (args) => (
+    <Frame {...args} axes={false} title="Outer values and inner trends">
+      <ArcSeries dataKey="value" innerRadiusPercent={0.72}>
+        {(_, shape, i) => (
+          <Arc {...shape} options={{ ...shape.options, fill: i ? palette[i] : args.color }} />
+        )}
+      </ArcSeries>
+      <ArcSeries dataKey="trend" outerRadiusPercent={0.6}>
+        {(_, shape, i) => (
           <Arc
-            {...itemProps}
-            key={index}
+            {...shape}
             options={{
-              fill: colors[index % colors.length],
+              ...shape.options,
+              fill: i ? palette[i] : args.color,
+              fillStyle: 'cross-hatch',
             }}
-            outerRadius={
-              itemProps.outerRadius * 0.3
-              + (index / data.length)
-              * itemProps.outerRadius * 0.7
-            }
           />
-        )
-      }
-    </ArcSeries>
-    <Tooltip />
-  </ChartProvider>
-)
+        )}
+      </ArcSeries>
+    </Frame>
+  ),
+}
+export const WithCustomizedShape: Story = {
+  render: (args) => (
+    <Frame {...args} axes={false} title="Variable radius by goal">
+      <ArcSeries<Sample> dataKey="value">
+        {({ goal }, shape, i) => (
+          <Arc
+            {...shape}
+            outerRadius={((shape.outerRadius ?? 0) * goal) / 80}
+            options={{ ...shape.options, fill: i ? palette[i] : args.color }}
+          />
+        )}
+      </ArcSeries>
+    </Frame>
+  ),
+}

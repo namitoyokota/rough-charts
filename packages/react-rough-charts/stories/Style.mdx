@@ -1,0 +1,25 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks'
+import * as Drawing from './Drawing.stories'
+
+<Meta title="Style" />
+
+# Style
+
+Set drawing defaults with `ChartProvider` options. A series can override a fill or stroke for its own marks. For standalone shapes, install `react-roughjs` and `roughjs@^4.6.6` alongside React 19, then place a `RoughProvider` inside an SVG.
+
+## Fill style
+
+Choose a pattern and a color below. The source shows the starting values. The `hachureGap` setting controls the spacing between hatch lines.
+
+<Canvas of={Drawing.FillStyle} sourceState="shown" />
+<Controls of={Drawing.FillStyle} />
+
+The legacy `sunburst` setting falls back to `hachure` in Rough.js 4.6.6. Select `cross-hatch` for intersecting lines or `zigzag-line` for a folded pattern.
+
+## Roughness
+
+Compare a straight edge, the selected roughness and a more exaggerated stroke. A fixed seed makes comparisons repeatable.
+
+<Canvas of={Drawing.Roughness} sourceState="none" />
+
+Open [roughness controls](?path=/story/drawing-roughprovider--roughness) to change the middle swatch, or try these options on [all nine drawing primitives](?path=/story/drawing-roughprovider--primitives).

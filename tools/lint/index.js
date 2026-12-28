@@ -4,12 +4,7 @@ import ts from 'typescript-eslint'
 
 export default [
   {
-    ignores: [
-      'docs/modernization/baseline/**',
-      '**/dist/**',
-      '**/storybook-static/**',
-      '**/stories/**',
-    ],
+    ignores: ['docs/modernization/baseline/**', '**/dist/**', '**/storybook-static/**'],
   },
   js.configs.recommended,
   ...ts.configs.recommended,

@@ -69,12 +69,12 @@ Version sources were npm registry metadata and Browserslist with `caniuse-lite@1
 | `pnpm dev` | Build the libraries, watch both and serve the [playground](../../examples/playground/main.tsx) with Vite. Use the URL printed in the terminal. |
 | `pnpm build` | Build the libraries and type-check and bundle the playground. Use `pnpm build:libs` for libraries alone. |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check` | Check sources, public API fixtures, lint rules and code formatting. Use `pnpm format` to apply formatting. |
-| `pnpm storybook`, `pnpm build-storybook` | Start or statically build Storybook 11 with React and Vite. Only the bar example is enabled until phase 6. |
+| `pnpm storybook`, `pnpm build-storybook` | Start or statically build Storybook 11 with React and Vite. |
 | `pnpm changeset`, `pnpm changeset status` | Write a release note or inspect the release plan. Run `pnpm version-packages` only when preparing a release. It edits versions, changelogs and the lockfile locally. |
 
-**Verification** — A fresh copy passed installation, formatting, linting, type checks and both production builds. In Chrome, edits to each library appeared in the running playground. A drawing context edit can trigger a wider refresh. The [CI workflow](../../.github/workflows/nodejs.yml) runs checks on the development Node version. Pages deployment is paused so the single example cannot replace the live gallery.
+**Verification** — A fresh copy passed installation, formatting, linting, type checks and both production builds. In Chrome, edits to each library appeared in the running playground. A drawing context edit can trigger a wider refresh. The [CI workflow](../../.github/workflows/nodejs.yml) runs checks on the development Node version. Pages deployment remains paused until phase 7.
 
-**Follow-up** — typescript-eslint 8.77.0 requires TypeScript below 6.1, so the [private lint package](../../tools/lint/package.json) uses TypeScript 6.0.x. Remove that pin once the parser supports TypeScript 7. Both libraries compile with 7.1.2. Phase 4 resolved the 38 explicit-any and effect dependency warnings. Migrate the old stories and include them in lint and formatting checks in phase 6. Restore deployment and add the supported Node matrix in phase 7.
+**Follow-up** — typescript-eslint 8.77.0 requires TypeScript below 6.1, so the [private lint package](../../tools/lint/package.json) uses TypeScript 6.0.x. Remove that pin once the parser supports TypeScript 7. Both libraries compile with 7.1.2. Phase 4 resolved the 38 explicit-any and effect dependency warnings. Phase 6 brought the migrated examples into lint and formatting checks. Restore deployment and add the supported Node matrix in phase 7.
 
 ## 4. Modernize drawing and chart components
 
@@ -124,17 +124,36 @@ The [consumer fixture](../../tools/consumer) compiles with TypeScript 7.1.2 unde
 
 These measurements describe this build. Rerun the checks when dependency versions or build settings change.
 
-**Next step** — Migrate the legacy stories and documentation in phase 6.
-
 ## 6. Migrate Storybook and examples
 
-- [ ] Create a fresh stable [Storybook React with Vite](https://storybook.js.org/docs/get-started/frameworks/react-vite) setup. Replace the Storybook 5 Webpack config, presets, loaders and obsolete add-ons with typed main and preview configuration.
-- [ ] Convert JSX and TSX stories to typed Component Story Format with args and controls. Move the overview and styling pages from `.stories.mdx` to standalone MDX referencing stories. Preserve useful navigation and document changed links.
-- [ ] Replace `generateCodeString.js` and `code.json` with verified source examples. Import from public package names and confirm copied examples compile.
-- [ ] Cover both providers, drawing primitives, axes, series, composed charts, roughness, fills, responsive sizing and tooltip interactions. Add keyboard and empty-state examples.
-- [ ] Add `pnpm storybook` and `pnpm build-storybook`. Serve the static output at the intended GitHub Pages subpath and check assets, direct links, controls and browser console errors.
+**Complete.** Storybook 11.1.0 with React and Vite serves 26 stories and two MDX pages. The gallery uses the packages built from this checkout. No deployment was performed.
 
-**Exit check** — Every migrated story opens in development and in the static build. Compare representative examples with the saved baseline.
+- [x] Configure the [React Vite builder and Docs add-on](../../packages/react-rough-charts/.storybook/main.ts) and [typed preview](../../packages/react-rough-charts/.storybook/preview.ts). Serve Patrick Hand locally for chart labels.
+- [x] Migrate all 18 legacy story exports to typed Component Story Format. Keep their story IDs, group the examples by subject and add controls for dimensions, color, roughness and fills.
+- [x] Replace the generated code archive with [Visits](../../packages/react-rough-charts/stories/example/Visits.tsx) and [Swatch](../../packages/react-rough-charts/stories/example/Swatch.tsx). The docs display these type-checked files directly. Examples import public package names.
+- [x] Cover both providers, all nine drawing primitives, axes, custom scales, series, composition, custom shapes and tooltips. Include responsive, empty-state and keyboard examples.
+- [x] Verify every entry in development and in the static build served under `/rough-charts/`. Check the overview links, displayed source, height control, tooltip dismissal, keyboard selection and browser errors.
+
+### Run the gallery
+
+Run `pnpm storybook` to build both libraries and start Storybook on port 6006. Use `pnpm build-storybook` for a type-checked static build under `packages/react-rough-charts/storybook-static/`.
+
+Run `pnpm test:storybook` with Playwright Chromium installed, or `PLAYWRIGHT_CHANNEL=chrome pnpm test:storybook` with local Chrome. To run the same [browser checks](../../packages/react-rough-charts/tests/storybook.ts) against an active development server, use `STORYBOOK_URL=http://localhost:6006/ pnpm --filter rough-charts exec node tests/storybook.ts`.
+
+### Link and example changes
+
+| Previous path or example | Current destination |
+| --- | --- |
+| `/docs/roughcharts--page` | [Overview](../../packages/react-rough-charts/stories/RoughCharts.mdx) at `/docs/roughcharts--docs` |
+| `/docs/style--page` | [Style](../../packages/react-rough-charts/stories/Style.mdx) at `/docs/style--docs` |
+| Phase 3 preview at `/story/charts-bar--basic` | `/story/barseries--basic` |
+| Grouped bars and sized scatter points | `/story/barseries--grouped` and `/story/circleseries--bubbles` |
+
+Append these paths to `?path=` at the Storybook root. The group and bubble examples now have separate stories so the basic stories can be compared directly with the legacy fixtures. Rough.js 4.6.6 renders the old sunburst setting as hachure, so the fill selector lists the seven distinct supported patterns.
+
+**Visual review** — The six baseline chart types retained their geometry and layer order in Chrome. The gallery uses hand-drawn labels and fixed seeds. The basic line example adds a second series for comparison. Static asset requests and browser console checks passed without errors. Vite reported large Storybook preview and Docs chunks, and Chrome warned about a deprecated CSS value in Storybook's manager.
+
+**Next step** — Include the browser and package suites in the supported Node matrix and restore Pages deployment in phase 7.
 
 ## 7. Automate regression checks and CI
 

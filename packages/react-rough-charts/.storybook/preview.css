@@ -1,0 +1,10 @@
+svg[role='group'] text,
+[role='tooltip'] text,
+svg[aria-label='Drawing primitives'] text {
+  font-family: 'Patrick Hand', cursive;
+}
+
+svg g[tabindex='0']:focus-visible {
+  outline: 2px solid #155e75;
+  outline-offset: 3px;
+}

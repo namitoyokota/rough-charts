@@ -20,7 +20,8 @@
     "storybook": "pnpm build:libs && pnpm --filter rough-charts run storybook",
     "build-storybook": "pnpm build:libs && pnpm --filter rough-charts run build-storybook",
     "test:components": "pnpm build:libs && pnpm --filter rough-charts run test:components",
-    "test:packages": "pnpm build:libs && pnpm --filter rough-charts exec node tests/packages.ts"
+    "test:packages": "pnpm build:libs && pnpm --filter rough-charts exec node tests/packages.ts",
+    "test:storybook": "pnpm build-storybook && pnpm --filter rough-charts exec node tests/storybook.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

@@ -9,7 +9,7 @@
   <img src="./img/screenshot2.png" width="48%" alt="Rough Charts bar chart" />
 </p>
 
-View the [live demo](https://namitoyokota.github.io/rough-charts/) or [Storybook](https://namitoyokota.github.io/rough-charts/?path=/docs/roughcharts--page).
+View the [live demo](https://namitoyokota.github.io/rough-charts/). To explore the examples in this checkout, run `pnpm install --frozen-lockfile` and `pnpm storybook`, then open the [local Storybook guide](http://localhost:6006/?path=/docs/roughcharts--docs).
 
 ## Features
 
