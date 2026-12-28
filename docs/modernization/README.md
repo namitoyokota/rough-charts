@@ -11,21 +11,23 @@ Keep the eight phases below as review milestones. Start with phase 1, then compl
 
 ## 1. Define support and capture current behavior
 
-Proposed support targets as of December 2026. Confirm these against the selected tools before announcing support.
+**Complete · 2026-12-27.** See the [legacy screenshots, interaction results, API inventory and migration decisions](baseline/README.md). These are release targets for both packages. Phase 7 verifies them before we claim compatibility.
 
-| Surface | Target | Verification |
+| Surface | Minimum and development target | Reason and release check |
 | --- | --- | --- |
-| Node.js | 26 LTS for development and releases, 24 and 26 LTS for consumers | Run CI on both lines and document minimum patches |
-| React and React DOM | Matching 19.x releases, develop on 19.3 | Test the lowest declared peer pair and latest stable pair |
-| TypeScript | 7.0 minimum for consumers, 7.1 for development | Compile consumer fixtures with both versions |
-| Browsers | Latest two stable Chrome, Edge, Firefox and Safari releases, including iOS Safari | Record tested versions and any gaps before release |
+| [Node.js](https://nodejs.org/en/about/previous-releases) | 24.24.0 on 24 LTS and 26.15.1 on 26 LTS. Develop and release on 26.15.1. | Start with the current patches of two consecutive LTS lines to limit the tooling matrix. Test both floors and keep CI current within each line. |
+| [React and React DOM](https://react.dev/versions) | Matching 19.x pairs from 19.0.0. Develop on 19.3.1. | Use one major with the modern JSX transform and [React 19 component semantics](https://react.dev/blog/2024/04/25/react-19-upgrade-guide). Test the minimum and latest stable pairs. |
+| [TypeScript](https://www.typescriptlang.org/) | 7.0.2 minimum, 7.1.2 for development | Cover the first stable 7.0 compiler and the current minor without maintaining older declaration variants. Compile consumer fixtures on both. |
+| Browsers | Chrome and Edge 158–159, Firefox 161–162, Safari and iOS Safari 27.2–27.3 | Cover the latest two stable versions per browser to allow one release of upgrade lag. Refresh at release and check SVG rendering, sizing and interaction on each. |
 
-- [ ] Verify the [Node release schedule](https://nodejs.org/en/about/previous-releases), [React releases](https://react.dev/versions) and [TypeScript releases](https://www.typescriptlang.org/). Record exact versions, browser targets and the reason for each minimum in the support policy.
-- [ ] Compare the last published tarballs with both `src/index.tsx` files. Inventory value and type exports, props, defaults, event payloads, deep imports and UMD usage. Include the chart package's `Circle` and `Rectangle` re-exports.
-- [ ] Save representative bar, line, area, circle, arc and composed examples with fixed data and dimensions. Capture screenshots and interaction results from the existing demo or an isolated legacy build. Record anything that cannot be reproduced.
-- [ ] Preserve package names, named imports and composition patterns. Document every exception with a replacement and versioning decision, including the React 16 support drop and any removed distribution formats.
+Version sources were npm registry metadata and Browserslist with `caniuse-lite@1.0.30001835` using the last two versions of each listed browser. Recheck tool engine requirements in phase 3. The Node targets govern development, CI and server-side consumers.
 
-**Exit check** — A reviewer can identify supported environments, compare old and new examples and tell which consumer changes are intentional.
+- [x] Record version floors, development versions, browser targets and rationale.
+- [x] Compare published packages with both source barrels and inventory exports, props, defaults, events and distribution formats.
+- [x] Save six fixed examples, screenshots, tooltip results and reproduction limits.
+- [x] Define the compatibility contract and proposed 1.0.0 migrations for both libraries.
+
+**Next step** — Bootstrap the workspace with the first two tasks in [phase 3](#3-replace-the-legacy-toolchain), then return to phase 2.
 
 ## 2. Upgrade the runtime and types
 
