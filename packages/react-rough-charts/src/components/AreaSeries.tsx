@@ -1,37 +1,38 @@
 import * as React from 'react'
 import * as d3Shape from 'd3-shape'
 import { Path, CircleProps, Circle } from 'react-roughjs'
-import { BaseChartComponentProps } from '../baseTypes'
+import { type Row, BaseChartComponentProps } from '../baseTypes'
 import { useChartContext } from '../hooks/useChartContext'
 import { scaleRows, getBandWidth, isFunction, processTooltipHandlers } from '../utils'
 import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
 
-export interface AreaSeriesProps<T extends object> extends BaseChartComponentProps {
-  dataKey: keyof T
+export interface AreaSeriesProps<T extends object = Row> extends BaseChartComponentProps<T> {
+  dataKey: keyof T & string
   curve?: d3Shape.CurveFactory
   padding?: number
   /** For rendering customized vertex */
   children?: (item: T, props: CircleProps, index: number) => React.ReactNode
 }
 
-export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => {
+export const AreaSeries = <T extends object = Row>(props: AreaSeriesProps<T>) => {
   const { scaleData, data, options } = useChartContext(props, 'areaDataKeys')
   const { xScale, yScale, xDataKey, areaDataKeys } = scaleData
   const { dataKey, curve = d3Shape.curveCardinal.tension(0.5), children, padding = 6 } = props
-  const { generateHandlers } = useTooltipGenerator(props as any)
+  const { generateHandlers } = useTooltipGenerator()
 
   if (!xScale || !yScale || !dataKey || !xDataKey) {
     return null
   }
   const areaKeyIndex = areaDataKeys.indexOf(dataKey)
-  const calculateY = (d: Record<PropertyKey, number>) => {
+  if (areaKeyIndex < 0) return null
+  const calculateY = (d: Row) => {
     if (areaKeyIndex === 0) {
       return {
-        y0: yScale(yScale.domain()[0]),
-        y1: yScale(d[dataKey]),
+        y0: scaleData.baseline,
+        y1: yScale(Number(d[dataKey])),
       }
     }
-    const sum = (keys: PropertyKey[]) => keys.reduce<number>((acc, key) => acc + d[key], 0)
+    const sum = (keys: string[]) => keys.reduce<number>((acc, key) => acc + Number(d[key]), 0)
     return {
       y0: yScale(sum(areaDataKeys.slice(0, areaKeyIndex))) - padding,
       y1: yScale(sum(areaDataKeys.slice(0, areaKeyIndex + 1))),
@@ -54,6 +55,7 @@ export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => {
   })
   const area = d3Shape
     .area<Position>()
+    .defined(({ y0, y1 }) => Number.isFinite(y0) && Number.isFinite(y1))
     .x((d) => d.x)
     .y1((d) => d.y1)
     .y0((d) => d.y0)
@@ -71,6 +73,7 @@ export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => {
         }}
       />
       {positions.map(({ x, y1 }, index) => {
+        if (!Number.isFinite(y1)) return null
         const childProps: CircleProps = {
           x: x + bandwidth / 2,
           y: y1,
@@ -88,7 +91,11 @@ export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => {
           value: `${item[dataKey]}`,
         })
         if (isFunction(children)) {
-          return processTooltipHandlers(children(item, childProps, rowIndex), handlers)
+          return processTooltipHandlers(
+            children(item as T, childProps, rowIndex),
+            handlers,
+            rowIndex,
+          )
         }
         return <Circle key={index} {...childProps} {...handlers} />
       })}
@@ -96,6 +103,6 @@ export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => {
   )
 }
 
-AreaSeries.displayName = 'LineSeries'
+AreaSeries.displayName = 'AreaSeries'
 
 export default AreaSeries

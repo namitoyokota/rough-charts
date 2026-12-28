@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Line } from 'react-roughjs'
 import { useChartContext } from '../hooks/useChartContext'
 import { BaseChartComponentProps } from '../baseTypes'
-import { isFunction, getBandWidth, isNil } from '../utils'
+import { xPosition, isFunction, getBandWidth, isNil } from '../utils'
 
 export interface YAxisProps extends BaseChartComponentProps {
   dataKey?: string
@@ -10,7 +10,7 @@ export interface YAxisProps extends BaseChartComponentProps {
   tickCount?: number
   fontSize?: number
   format?: (tick: number) => string
-  startFromX?: any
+  startFromX?: string | number | Date
 }
 
 export const YAxis: React.FC<YAxisProps> = (props) => {
@@ -23,7 +23,7 @@ export const YAxis: React.FC<YAxisProps> = (props) => {
 
   const bandwidth = getBandWidth(xScale)
 
-  const startX = isNil(startFromX) ? 0 : (xScale(startFromX) ?? 0) + bandwidth / 2
+  const startX = isNil(startFromX) ? 0 : (xPosition(xScale, startFromX) ?? 0) + bandwidth / 2
 
   const ticks = typeof scale.ticks === 'function' ? scale.ticks(tickCount) : scale.domain()
   return (

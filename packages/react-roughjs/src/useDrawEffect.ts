@@ -1,159 +1,107 @@
-/* eslint-disable no-case-declarations */
 import * as React from 'react'
-import type { RoughSVG } from './baseTypes'
+import type { RoughSVG, BaseOptions } from './baseTypes'
 import { useShallowEqual } from './useShallowEqual'
 import { Context } from './components/Context'
-import { BaseOptions, RoughOptions } from './baseTypes'
-import { loopHandlers } from './utils'
 
-export type DrawFunction =
+type DrawFunction =
   'line' | 'rectangle' | 'ellipse' | 'circle' | 'linearPath' | 'polygon' | 'arc' | 'curve' | 'path'
 
-const createSvgNode = (
-  tagName: 'rect' | 'path',
-  attributes: Record<string, unknown>,
-): SVGElement => {
-  const common = {
-    opacity: '0',
-    fill: 'black',
-    stroke: 'black',
-  }
-  const attrs = {
-    ...common,
-    ...attributes,
-  }
-  const nsString = 'http://www.w3.org/2000/svg'
-  const node = document.createElementNS(nsString, tagName)
-  Object.entries(attrs).forEach(([attrName, attrValue]) => {
-    node.setAttribute(attrName, String(attrValue))
-  })
-  return node
-}
 export function useDrawEffect<T extends DrawFunction>(
-  drawFnName: T,
-  deps: Parameters<RoughSVG[T]>,
-  props: BaseOptions = {},
+  method: T,
+  args: Parameters<RoughSVG[T]>,
+  props: BaseOptions,
 ) {
-  const value = React.useContext(Context)
-  const nodeRef = React.useRef<SVGGElement>(null)
-  const fakeNodeRef = React.useRef<SVGElement>(null)
-
-  if (!value) {
-    throw Error('Wrap Component inside <RoughProvider>')
-  }
-  const draw = value.rough[drawFnName].bind(value.rough) as (
-    ...args: Parameters<RoughSVG[T]>
-  ) => SVGGElement
-  const createHitTarget = () => {
-    switch (drawFnName) {
-      case 'rectangle':
-        return createSvgNode('rect', {
-          x: deps[0],
-          y: deps[1],
-          width: deps[2],
-          height: deps[3],
-        })
-      case 'path':
-        const pathOptions = (deps[1] || {}) as RoughOptions
-        return createSvgNode('path', {
-          d: deps[0],
-          fill: pathOptions.fill ? 'black' : 'none',
-        })
-      default:
-        const options = deps[deps.length - 1] || {}
-        const newOptions: RoughOptions = {
-          ...(options as any),
-          fill: 'black',
-          fillStyle: 'solid',
-        }
-        const args = deps.slice() as typeof deps
-        args[args.length - 1] = newOptions
-        const node = draw(...args)
-        node.setAttribute('opacity', '0')
-        return node
-    }
-  }
+  const context = React.useContext(Context)
+  const group = React.useRef<SVGGElement>(null)
+  const geometry = useShallowEqual(args)
   const {
     transform,
     opacity,
-    onClick,
-    onMouseOut,
-    onMouseOver,
-    cursor,
     strokeDasharray,
-    onMouseMove,
-  } = props
-  const handlers = {
+    cursor,
     onClick,
-    onMouseOut,
     onMouseOver,
+    onMouseOut,
     onMouseMove,
-  }
-  const setAttribute = (node: SVGElement, attrs: Record<string, string | number | undefined>) => {
-    Object.keys(attrs).forEach((attrName) => {
-      if (attrName === 'strokeDasharray' && attrs[attrName] !== undefined) {
-        node.setAttribute('stroke-dasharray', String(attrs[attrName]))
-        return
+    onFocus,
+    onBlur,
+    onPointerDown,
+    onKeyDown,
+    'aria-label': label,
+  } = props
+  const interactive = Boolean(
+    onClick || onMouseOver || onMouseOut || onMouseMove || onFocus || onPointerDown || onKeyDown,
+  )
+  React.useLayoutEffect(() => {
+    const host = group.current
+    if (!host || !context) return
+    // Every method takes its own geometry tuple and an optional final options object.
+    const draw = context.rough[method].bind(context.rough) as (
+      ...params: typeof geometry
+    ) => SVGGElement
+    const visible = draw(...geometry)
+    visible.setAttribute('aria-hidden', 'true')
+    visible.setAttribute('pointer-events', 'none')
+    host.append(visible)
+    if (interactive) {
+      const hitArgs = geometry.slice() as typeof geometry
+      const options = hitArgs.at(-1)
+      hitArgs[hitArgs.length - 1] = {
+        ...(typeof options === 'object' ? options : {}),
+        fill: method === 'path' && !props.options?.fill ? 'none' : 'black',
+        fillStyle: 'solid',
+        roughness: 0,
       }
-      if (attrs[attrName] !== undefined) {
-        node.setAttribute(attrName, String(attrs[attrName]))
-      }
-    })
-  }
+      const hit = draw(...hitArgs)
+      hit.setAttribute('opacity', '0')
+      hit.setAttribute('aria-hidden', 'true')
+      host.append(hit)
+    }
+    return () => host.replaceChildren()
+  }, [context, method, geometry, interactive, props.options?.fill])
 
-  // Style Effect
-  React.useEffect(() => {
-    if (nodeRef.current) {
-      setAttribute(nodeRef.current, {
-        transform,
-        opacity,
-        cursor,
-        strokeDasharray,
-      })
+  // Bind to the stable group so native events keep their SVG currentTarget.
+  // Changing only a handler must not regenerate the drawing.
+  React.useLayoutEffect(() => {
+    const host = group.current
+    if (!host) return
+    if (onClick) host.addEventListener('click', onClick)
+    if (onMouseOver) host.addEventListener('mouseover', onMouseOver)
+    if (onMouseOut) host.addEventListener('mouseout', onMouseOut)
+    if (onMouseMove) host.addEventListener('mousemove', onMouseMove)
+    return () => {
+      if (onClick) host.removeEventListener('click', onClick)
+      if (onMouseOver) host.removeEventListener('mouseover', onMouseOver)
+      if (onMouseOut) host.removeEventListener('mouseout', onMouseOut)
+      if (onMouseMove) host.removeEventListener('mousemove', onMouseMove)
     }
-    if (fakeNodeRef.current) {
-      setAttribute(fakeNodeRef.current, {
-        transform,
-      })
-    }
-  }, [transform, opacity, cursor, strokeDasharray])
-  useShallowEqual(() => {
-    if (value.root) {
-      const node = draw(...deps)
-      nodeRef.current = node
-      const fakeNode = createHitTarget()
-      fakeNodeRef.current = fakeNode
-      setAttribute(node, {
-        transform,
-        opacity,
-        cursor,
-        strokeDasharray,
-      })
-      // NOTE node will be last child of its parent. Will cause some shadowing issues
-      value.root.appendChild(node)
-      if (fakeNode) {
-        loopHandlers(fakeNode, 'addEventListener', handlers)
-        setAttribute(fakeNode, {
-          transform,
-          cursor,
-        })
-        value.root.appendChild(fakeNode)
-      } else {
-        loopHandlers(node, 'addEventListener', handlers)
+  }, [onClick, onMouseOver, onMouseOut, onMouseMove])
+
+  if (!context) throw Error('Wrap Component inside <RoughProvider>')
+  return React.createElement('g', {
+    ref: group,
+    transform,
+    opacity,
+    strokeDasharray,
+    cursor,
+    role: onClick ? 'button' : interactive || label ? 'img' : undefined,
+    'aria-label': label ?? (interactive ? method : undefined),
+    'aria-hidden': !interactive && !label ? true : undefined,
+    tabIndex: interactive ? 0 : undefined,
+    onFocus,
+    onBlur,
+    onPointerDown,
+    onKeyDown: (event: React.KeyboardEvent<SVGGElement>) => {
+      onKeyDown?.(event)
+      if (
+        onClick &&
+        !event.defaultPrevented &&
+        !event.repeat &&
+        (event.key === 'Enter' || event.key === ' ')
+      ) {
+        event.preventDefault()
+        event.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true }))
       }
-      return () => {
-        nodeRef.current = null
-        node.remove()
-        if (fakeNode) {
-          fakeNodeRef.current = null
-          loopHandlers(fakeNode, 'removeEventListener', handlers)
-          fakeNode.remove()
-        } else {
-          loopHandlers(node, 'removeEventListener', handlers)
-        }
-      }
-    }
-    return () => {}
-  }, [value.root, ...deps])
-  return value
+    },
+  })
 }

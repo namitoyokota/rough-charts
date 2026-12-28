@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Line } from 'react-roughjs'
 import { useChartContext } from '../hooks/useChartContext'
 import { BaseChartComponentProps } from '../baseTypes'
-import { isFunction, getBandWidth, isNil } from '../utils'
+import { xPosition, isFunction, getBandWidth, isNil } from '../utils'
 
 export interface XAxisProps extends BaseChartComponentProps {
   dataKey: string
@@ -10,7 +10,7 @@ export interface XAxisProps extends BaseChartComponentProps {
   fontSize?: number
   format?: (tick: string) => string
   tickCount?: number
-  startFromY?: any
+  startFromY?: number
 }
 
 export const XAxis: React.FC<XAxisProps> = (props) => {
@@ -34,7 +34,7 @@ export const XAxis: React.FC<XAxisProps> = (props) => {
       <Line
         x1={0}
         y1={y}
-        x2={contentWidth + bandwidth / 2}
+        x2={contentWidth}
         y2={y}
         options={{
           bowing: 0.2,
@@ -44,9 +44,9 @@ export const XAxis: React.FC<XAxisProps> = (props) => {
       {ticks.map((t, index) => (
         <React.Fragment key={index}>
           <Line
-            x1={(xScale(t) ?? 0) + bandwidth / 2}
+            x1={(xPosition(xScale, t) ?? 0) + bandwidth / 2}
             y1={y}
-            x2={(xScale(t) ?? 0) + bandwidth / 2}
+            x2={(xPosition(xScale, t) ?? 0) + bandwidth / 2}
             y2={y + tickSize}
             options={{
               strokeWidth: 2,
@@ -54,13 +54,13 @@ export const XAxis: React.FC<XAxisProps> = (props) => {
             }}
           />
           <text
-            x={(xScale(t) ?? 0) + bandwidth / 2}
+            x={(xPosition(xScale, t) ?? 0) + bandwidth / 2}
             y={y + tickSize + fontSize}
             stroke={options.stroke}
             fill={options.stroke}
             textAnchor="middle"
           >
-            {isFunction(format) ? format(t) : String(t)}
+            {isFunction(format) ? format(String(t)) : String(t)}
           </text>
         </React.Fragment>
       ))}

@@ -74,18 +74,33 @@ Version sources were npm registry metadata and Browserslist with `caniuse-lite@1
 
 **Verification** — A fresh copy passed installation, formatting, linting, type checks and both production builds. In Chrome, edits to each library appeared in the running playground. A drawing context edit can trigger a wider refresh. The [CI workflow](../../.github/workflows/nodejs.yml) runs checks on the development Node version. Pages deployment is paused so the single example cannot replace the live gallery.
 
-**Follow-up** — typescript-eslint 8.77.0 requires TypeScript below 6.1, so the [private lint package](../../tools/lint/package.json) uses TypeScript 6.0.x. Remove that pin once the parser supports TypeScript 7. Both libraries compile with 7.1.2. Address the 38 existing explicit-any and effect dependency warnings in phase 4. Migrate the old stories and include them in lint and formatting checks in phase 6. Restore deployment and add the supported Node matrix in phase 7.
+**Follow-up** — typescript-eslint 8.77.0 requires TypeScript below 6.1, so the [private lint package](../../tools/lint/package.json) uses TypeScript 6.0.x. Remove that pin once the parser supports TypeScript 7. Both libraries compile with 7.1.2. Phase 4 resolved the 38 explicit-any and effect dependency warnings. Migrate the old stories and include them in lint and formatting checks in phase 6. Restore deployment and add the supported Node matrix in phase 7.
 
 ## 4. Modernize drawing and chart components
 
-- [ ] Follow the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide). Replace function component `defaultProps` with parameter defaults. Test omitted, undefined, zero and false values, particularly margins, opacity and tooltip options.
-- [ ] Refactor `RoughProvider`, `useDrawEffect` and `useShallowEqual`. Keep DOM mutations in effects, preserve SVG stacking order and remove visible nodes, invisible hit targets and listeners on redraw and unmount. Verify changed callbacks take effect without changing geometry.
-- [ ] Type drawing arguments, SVG refs, chart data keys, contexts and event payloads. Remove unsafe casts where possible. Rename `LinerPath.tsx` internally while preserving the `LinearPath` export.
-- [ ] Review `ChartProvider`, `withChartProvider` and `useChartContext` for stale closures, repeated series registration and mutations of caller-owned scales. Handle container resizing, zero dimensions, empty data, negative values and custom domains.
-- [ ] Guard browser-only access in providers and `Tooltip`. Render a stable server-side container, hydrate without warnings and mount portals only when the DOM is available.
-- [ ] Check accessible chart names and descriptions, keyboard access to interactive marks, tooltip focus and dismissal, and touch behavior. Keep decorative drawing paths out of the accessibility tree.
+**Complete.** Both libraries pass strict type checks and ESLint with zero warnings. Explicit `any` and incomplete hook dependencies now fail linting.
 
-**Exit check** — Under Strict Mode, mount, update, resize and unmount the baseline examples without duplicate marks, stale callbacks or leaked listeners. Review visual differences against phase 1.
+- [x] Verify the [React 19 defaults](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) with omitted and undefined margins, zero offsets, zero opacity, zero tooltip dimensions and false drawing options.
+- [x] Give each drawing a stable SVG group in React tree order. Replace only its generated children when geometry changes. Update native listeners independently and clean up on unmount.
+- [x] Type drawing tuples, group refs, data keys, chart context and native mouse events. Correct the internal `LinearPath` filename while preserving the named export.
+- [x] Track registrations for the lifetime of each mounted axis or series. Copy caller-owned scales, recompute domains and observe parent size changes. Check empty, negative and zero-size cases and partial band domains.
+- [x] Render the SVG container and accessible description on the server. Initialize Rough.js after mount and create the tooltip portal only in a browser. Verify hydration in Strict Mode.
+- [x] Add chart titles, descriptions and mark labels. Hide decorative paths from assistive technology. Verify focus, keyboard activation, hover, Escape, touch and outside dismissal.
+
+### Repeat the checks
+
+Run `pnpm install --frozen-lockfile` and `pnpm --filter rough-charts exec playwright install chromium`, then `pnpm test:components`. With Google Chrome already installed, use `PLAYWRIGHT_CHANNEL=chrome pnpm test:components` instead of downloading Chromium. The command builds both libraries and starts a local Vite fixture.
+
+All nine [browser tests](../../packages/react-rough-charts/tests/components.spec.tsx) passed in headless Chrome. The six [baseline examples](baseline/README.md) retained their layout, layering and tooltip text. Strokes and hatching differ slightly with Rough.js 4 and fixed seeds. The horizontal axis now stops at the plot boundary. Inspect the generated PNGs under `packages/react-rough-charts/test-results/` after a run. Pixel comparison, other browser engines and physical device testing remain for phase 7.
+
+### Consumer notes for the migration guide
+
+- Supply `title`, `description` or `aria-label` on `ChartProvider`. Give custom interactive shapes a descriptive `aria-label`. Enter and Space activate clickable marks.
+- A shape's native mouse event now has the stable SVG group as its `currentTarget`. The nested drawing and hit paths are implementation details. Use the public callbacks instead of querying those paths.
+- Series use string keys of their row type. The default band scale uses category labels. Custom scales retain their original domains and ranges outside the chart. Nonpositive pie values do not produce interactive slices.
+- The server emits a chart container. Drawing paths appear after hydration. Touch checks used browser emulation, and screen-reader behavior still needs manual review.
+
+**Next step** — Verify package contents and entry points in phase 5.
 
 ## 5. Publish reliable package entry points
 

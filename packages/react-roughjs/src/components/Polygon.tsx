@@ -7,8 +7,7 @@ export interface PolygonProps extends BaseOptions {
 }
 
 export const Polygon: React.FC<PolygonProps> = (props) => {
-  useDrawEffect('polygon', [props.vertices ?? [], props.options], props)
-  return null
+  return useDrawEffect('polygon', [props.vertices ?? [], props.options], props)
 }
 
 Polygon.displayName = 'Polygon'

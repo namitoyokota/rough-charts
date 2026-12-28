@@ -11,8 +11,7 @@ export interface RectangleProps extends BaseOptions {
 
 export const Rectangle: React.FC<RectangleProps> = (props) => {
   const { x = 0, y = 0, width = 0, height = 0, options } = props
-  useDrawEffect('rectangle', [x, y, width, height, options], props)
-  return null
+  return useDrawEffect('rectangle', [x, y, width, height, options], props)
 }
 
 Rectangle.displayName = 'Rectangle'

@@ -1,18 +1,13 @@
-import * as React from 'react'
+import { useState } from 'react'
 import shallowEqual from 'shallowequal'
 
-const isEqual = (depsA: any[] = [], depsB: any[] = []) => {
-  if (depsA.length !== depsB.length) {
-    return false
+// Keep the previous tuple when callers recreate equivalent drawing options.
+// State keeps speculative renders from changing the committed dependencies.
+export function useShallowEqual<T extends readonly unknown[]>(args: T): T {
+  const [previous, setPrevious] = useState(args)
+  if (args.length === previous.length && args.every((arg, i) => shallowEqual(arg, previous[i]))) {
+    return previous
   }
-  return depsA.every((a, index) => shallowEqual(a, depsB[index]))
+  setPrevious(args)
+  return args
 }
-export const useShallowEqual = (f: React.EffectCallback, deps: any[]) => {
-  const ref = React.useRef<unknown[]>([])
-  if (!isEqual(ref.current, deps)) {
-    ref.current = deps
-  }
-  React.useEffect(f, ref.current)
-}
-
-export default useShallowEqual

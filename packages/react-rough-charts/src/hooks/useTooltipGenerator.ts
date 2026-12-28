@@ -1,71 +1,51 @@
 import { useChartContext } from './useChartContext'
+import type { RectangleProps } from 'react-roughjs'
 
-// https://stackoverflow.com/questions/6307307/click-mouse-position-with-scroll-in-javascript
+export type MarkHandlers = Required<
+  Pick<
+    RectangleProps,
+    | 'aria-label'
+    | 'onMouseOver'
+    | 'onMouseOut'
+    | 'onMouseMove'
+    | 'onBlur'
+    | 'onFocus'
+    | 'onPointerDown'
+  >
+>
 
-const mousePositions = (event: MouseEvent) => {
-  const IE = !!document.all
-  let x
-  let y
-
-  if (IE) {
-    x = event.clientX + document.body.scrollLeft
-    y = event.clientY + document.body.scrollTop
-  } else {
-    x = (window as any).Event
-      ? event.pageX
-      : event.clientX +
-        (document.documentElement.scrollLeft
-          ? document.documentElement.scrollLeft
-          : document.body.scrollLeft)
-    y = (window as any).Event
-      ? event.pageY
-      : event.clientY +
-        (document.documentElement.scrollTop
-          ? document.documentElement.scrollTop
-          : document.body.scrollTop)
+export function useTooltipGenerator() {
+  const { setTooltipData } = useChartContext({})
+  const dismiss = () => setTooltipData(null)
+  function generateHandlers(
+    activeItem: object,
+    content: { name: string; value: string },
+    label?: string,
+  ): MarkHandlers {
+    const show = (target: Element, x: number, y: number) =>
+      setTooltipData({ ...content, activeItem, target, x, y })
+    const hover = (event: MouseEvent) => {
+      if (event.currentTarget instanceof Element)
+        show(event.currentTarget, event.pageX, event.pageY)
+    }
+    return {
+      'aria-label': label ?? `${content.name}: ${content.value}`,
+      onMouseOver: hover,
+      onMouseMove: hover,
+      onMouseOut: dismiss,
+      onFocus: (event: React.FocusEvent<SVGGElement>) => {
+        const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
+        show(
+          event.currentTarget,
+          left + width / 2 + window.scrollX,
+          top + height / 2 + window.scrollY,
+        )
+      },
+      onBlur: dismiss,
+      onPointerDown: (event: React.PointerEvent<SVGGElement>) => {
+        if (event.pointerType === 'touch') show(event.currentTarget, event.pageX, event.pageY)
+      },
+    }
   }
-  return { x, y }
-}
-export const useTooltipGenerator = (props: { dataKey: string; [key: string]: any }) => {
-  const { dataKey } = props
-  if (!dataKey) {
-    throw Error('dataKey is Required!')
-  }
-  const { setTooltipData } = useChartContext(props as any)
-  const generateHandlers = (
-    item: object,
-    content: { name: string; value: string } = { name: '', value: '' },
-  ) => ({
-    onMouseOver: (e: MouseEvent) => {
-      const { x, y } = mousePositions(e)
-      setTooltipData((prev) => ({
-        ...prev,
-        showToolTip: true,
-        x,
-        y,
-        name: content.name,
-        value: content.value,
-        activeItem: item,
-      }))
-    },
-    onMouseMove: (e: MouseEvent) => {
-      const { x, y } = mousePositions(e)
-      setTooltipData((prev) => ({
-        ...prev,
-        showToolTip: true,
-        x,
-        y,
-        activeItem: item,
-      }))
-    },
-    onMouseOut: () => {
-      setTooltipData((prev) => ({
-        ...prev,
-        showToolTip: false,
-      }))
-    },
-  })
-  return {
-    generateHandlers,
-  }
+  return { generateHandlers }
 }

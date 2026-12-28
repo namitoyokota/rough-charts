@@ -2,7 +2,7 @@ import * as React from 'react'
 import { ChartProvider } from './ChartProvider'
 import { BaseChartProps } from '../baseTypes'
 
-export const withChartProvider = <ItemType, BaseProps extends BaseChartProps<ItemType>>(
+export const withChartProvider = <BaseProps extends BaseChartProps>(
   BaseComponent: React.ComponentType<BaseProps>,
 ) => {
   const WithChartProvider: React.ComponentType<BaseProps> = React.memo((props) => (

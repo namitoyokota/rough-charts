@@ -1,73 +1,52 @@
 import * as React from 'react'
-import { Rectangle, RectangleProps } from 'react-roughjs'
+import { Rectangle, type RectangleProps } from 'react-roughjs'
 import { useChartContext } from '../hooks/useChartContext'
-import { BaseChartComponentProps } from '../baseTypes'
-import { isFunction, getBandWidth, processTooltipHandlers } from '../utils'
+import type { BaseChartComponentProps, Row } from '../baseTypes'
+import { getBandWidth, processTooltipHandlers, scaleRows } from '../utils'
 import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
 
-export interface BarSeriesProps<T extends object> extends BaseChartComponentProps {
-  dataKey: string
-  /** Use for handling event and rendering customized shapes/styles */
+export interface BarSeriesProps<T extends object = Row> extends BaseChartComponentProps<T> {
+  dataKey: keyof T & string
   children?: (item: T, props: RectangleProps, index: number) => React.JSX.Element
 }
-
-export const BarSeries = <T extends object>(props: BarSeriesProps<T>) => {
-  const { dataKey, options } = props
-  const { data, contentHeight, scaleData } = useChartContext(props, 'barDataKeys')
-  const { xScale, barScale, yScale, xDataKey } = scaleData
-  const { generateHandlers } = useTooltipGenerator(props)
-  if (!dataKey) {
-    throw Error('dataKey is Required!')
-  }
-  // TODO xDataKey
-  if (!xScale || !barScale || !yScale || !xDataKey) {
-    return null
-  }
-
-  const width = getBandWidth(xScale)
-  const offset = (width * 0.2) / 2
-  const generateChildProps = (item: Record<PropertyKey, any>) => {
-    const x = xScale(item[xDataKey])
-    if (x === undefined) return null
-    barScale.range([x + offset, x + width - offset])
-    const min = yScale.domain()[0]
-    const y0 = yScale(0)
-    const itemY = yScale(item[dataKey])
-    const y = min >= 0 ? itemY : yScale(Math.max(item[dataKey], 0))
-    const height = min >= 0 ? contentHeight - itemY : Math.abs(y0 - itemY)
-    const barX = barScale(dataKey)
-    if (barX === undefined) return null
-    return {
-      x: barX,
-      y,
-      width: barScale.bandwidth(),
-      height,
-      options: {
-        fill: 'black',
-        ...options,
-      },
-    }
-  }
-  const { children } = props
+export function BarSeries<T extends object = Row>(props: BarSeriesProps<T>) {
+  const { dataKey, children } = props
+  const { data, options, scaleData } = useChartContext(props, 'barDataKeys')
+  const { xScale, xDataKey, yScale, barDataKeys, baseline } = scaleData
+  const { generateHandlers } = useTooltipGenerator()
+  const slot = barDataKeys.indexOf(dataKey)
+  if (!xDataKey || slot < 0) return null
+  const rows = scaleRows(data, xDataKey, xScale)
+  const band =
+    'bandwidth' in xScale
+      ? getBandWidth(xScale)
+      : Math.abs(xScale.range()[1] - xScale.range()[0]) / Math.max(1, rows.length)
+  const width = (band * 0.8) / barDataKeys.length
   return (
-    <React.Fragment>
-      {data.map((item, index) => {
-        const handlers = generateHandlers(item, {
-          name: `${dataKey}`,
-          value: `${item[dataKey]}`,
-        })
-        const childProps = generateChildProps(item)
-        if (!childProps) return null
-        return isFunction(children) ? (
-          processTooltipHandlers(children(item as T, childProps, index), handlers)
+    <>
+      {rows.map(({ item, index, x }) => {
+        const y = yScale(Number(item[dataKey]))
+        if (!Number.isFinite(y)) return null
+        const shape = {
+          x: x + ('bandwidth' in xScale ? 0.1 : -0.4) * band + slot * width,
+          y: Math.min(y, baseline),
+          width,
+          height: Math.abs(y - baseline),
+          options: { fill: 'black', ...options },
+        }
+        const handlers = generateHandlers(
+          item,
+          { name: dataKey, value: String(item[dataKey]) },
+          `${item[xDataKey]} ${dataKey}: ${item[dataKey]}`,
+        )
+        return children ? (
+          processTooltipHandlers(children(item as T, shape, index), handlers, index)
         ) : (
-          <Rectangle key={index} {...childProps} {...handlers} />
+          <Rectangle key={index} {...shape} {...handlers} />
         )
       })}
-    </React.Fragment>
+    </>
   )
 }
-
 BarSeries.displayName = 'BarSeries'
-
 export default BarSeries

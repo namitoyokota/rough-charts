@@ -7,8 +7,7 @@ export interface PathProps extends BaseOptions {
 }
 
 export const Path: React.FC<PathProps> = (props) => {
-  useDrawEffect('path', [props.d ?? '', props.options], props)
-  return null
+  return useDrawEffect('path', [props.d ?? '', props.options], props)
 }
 
 Path.displayName = 'Path'

@@ -1,50 +1,62 @@
 import * as React from 'react'
-import { Scale } from './baseTypes'
+import type { Scale, Row } from './baseTypes'
+import type { MarkHandlers } from './hooks/useTooltipGenerator'
 
 export const isNil = (x: unknown): x is null | undefined => x == null
-
 export const isFunction = (x: unknown): x is (...args: never[]) => unknown =>
   typeof x === 'function'
 
-// A custom band domain can omit rows. Preserve the original render-child index.
-export function scaleRows<T>(rows: T[], key: keyof T, scale: Scale) {
+export function xPosition(scale: Scale, value: unknown) {
+  if ('bandwidth' in scale) {
+    // D3 band scales require the original domain primitive, including numeric categories.
+    const lookup = scale as (category: string | number) => number | undefined
+    return lookup(typeof scale.domain()[0] === 'number' ? Number(value) : String(value))
+  }
+  return scale(Number(value))
+}
+
+export function scaleRows(rows: Row[], key: string, scale: Scale) {
   return rows.flatMap((item, index) => {
-    const x = 'bandwidth' in scale ? scale(item[key]) : scale(Number(item[key]))
-    return x === undefined ? [] : [{ item, index, x }]
+    const x = xPosition(scale, item[key])
+    return x === undefined || !Number.isFinite(x) ? [] : [{ item, index, x }]
   })
 }
 
-export const getBandWidth = (scale: Scale) => {
-  const ticks = 'ticks' in scale ? scale.ticks() : scale.domain()
-  if (ticks.length <= 1) {
-    const [low, high] = scale.range()
-    return Math.abs(high - low)
-  }
-  const first = scale(ticks[0])
-  const second = scale(ticks[1])
-  return first === undefined || second === undefined ? 0 : Math.abs(second - first)
-}
+export const getBandWidth = (scale: Scale) => ('bandwidth' in scale ? scale.bandwidth() : 0)
 
-export const processTooltipHandlers = (
+export function processTooltipHandlers(
   child: React.ReactNode,
-  handlers: Record<string, (e: MouseEvent) => void>,
-) => {
-  if (!React.isValidElement<typeof handlers>(child)) {
-    return null
-  }
-  const additionalProps = Object.entries(handlers).reduce<typeof handlers>(
-    (acc, [handlerName, f]) => {
-      if (child.props[handlerName]) {
-        acc[handlerName] = (e) => {
-          f(e)
-          child.props[handlerName](e)
-        }
-      } else {
-        acc[handlerName] = f
-      }
-      return acc
+  handlers: MarkHandlers,
+  index: number,
+) {
+  if (!React.isValidElement<Partial<MarkHandlers>>(child)) return null
+  const props = child.props
+  return React.cloneElement(child, {
+    key: child.key ?? index,
+    'aria-label': props['aria-label'] ?? handlers['aria-label'],
+    onMouseOver: (e) => {
+      handlers.onMouseOver(e)
+      props.onMouseOver?.(e)
     },
-    {},
-  )
-  return React.cloneElement(child, additionalProps)
+    onMouseMove: (e) => {
+      handlers.onMouseMove(e)
+      props.onMouseMove?.(e)
+    },
+    onMouseOut: (e) => {
+      handlers.onMouseOut(e)
+      props.onMouseOut?.(e)
+    },
+    onFocus: (e) => {
+      handlers.onFocus(e)
+      props.onFocus?.(e)
+    },
+    onBlur: (e) => {
+      handlers.onBlur(e)
+      props.onBlur?.(e)
+    },
+    onPointerDown: (e) => {
+      handlers.onPointerDown(e)
+      props.onPointerDown?.(e)
+    },
+  })
 }

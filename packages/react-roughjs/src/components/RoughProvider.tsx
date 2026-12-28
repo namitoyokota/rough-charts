@@ -1,5 +1,6 @@
 import * as React from 'react'
 import rough from 'roughjs'
+import { useShallowEqual } from '../useShallowEqual'
 import { Context, type ContextProps } from './Context'
 import type { RoughConfig, RoughOptions } from '../baseTypes'
 
@@ -13,12 +14,13 @@ export interface RoughProviderProps extends React.SVGAttributes<SVGGElement> {
 export const RoughProvider = ({ config, children, ...rest }: RoughProviderProps) => {
   const ref = React.useRef<SVGGElement>(null)
   const [value, setValue] = React.useState<ContextProps | null>(null)
-  React.useEffect(() => {
+  const [options] = useShallowEqual([config?.options])
+  React.useLayoutEffect(() => {
     const root = ref.current
     if (root?.ownerSVGElement) {
-      setValue({ root, rough: rough.svg(root.ownerSVGElement, config) })
+      setValue({ root, rough: rough.svg(root.ownerSVGElement, { options }) })
     }
-  }, [config])
+  }, [options])
   return (
     <g {...rest} ref={ref}>
       {value && <Context.Provider value={value}>{children}</Context.Provider>}

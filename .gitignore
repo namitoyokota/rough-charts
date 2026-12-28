@@ -64,3 +64,7 @@ dist
 
 .DS_store
 packages/react-rough-charts/storybook-static
+
+# Browser test artifacts
+test-results/
+playwright-report/

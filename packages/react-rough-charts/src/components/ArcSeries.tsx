@@ -1,14 +1,14 @@
 import * as React from 'react'
 import * as d3Shape from 'd3-shape'
 import { useChartContext } from '../hooks/useChartContext'
-import { BaseChartComponentProps } from '../baseTypes'
+import { type Row, BaseChartComponentProps } from '../baseTypes'
 import { isNil, isFunction, processTooltipHandlers } from '../utils'
 import { Arc, ArcProps } from './Arc'
 
 import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
 
-export interface ArcSeriesProps<T> extends BaseChartComponentProps {
-  dataKey: string
+export interface ArcSeriesProps<T extends object = Row> extends BaseChartComponentProps<T> {
+  dataKey: keyof T & string
   innerRadiusPercent?: number
   outerRadiusPercent?: number
   cx?: number
@@ -20,9 +20,9 @@ export interface ArcSeriesProps<T> extends BaseChartComponentProps {
   children?: (item: T, props: ArcProps, index: number) => React.ReactNode
 }
 
-export const ArcSeries = <T extends object>(props: ArcSeriesProps<T>) => {
+export const ArcSeries = <T extends object = Row>(props: ArcSeriesProps<T>) => {
   const { data, options, contentHeight, contentWidth } = useChartContext(props)
-  const { generateHandlers } = useTooltipGenerator(props)
+  const { generateHandlers } = useTooltipGenerator()
   const {
     dataKey,
     cx,
@@ -38,11 +38,13 @@ export const ArcSeries = <T extends object>(props: ArcSeriesProps<T>) => {
   const newCy = !isNil(cy) ? cy : contentHeight / 2
   const radius = Math.min(newCx, newCy)
 
+  const values = data.map((d) => Math.max(0, Number(d[dataKey]) || 0))
+  if (!values.some((value) => value > 0)) return null
   const arcs = d3Shape
     .pie()
     .startAngle(startAngleProp)
     .padAngle(padAngleProp)
-    .endAngle(endAngleProp)(data.map((d) => d[dataKey]))
+    .endAngle(endAngleProp)(values)
   const arcsData = arcs.map((arc) => {
     const { startAngle, endAngle, padAngle } = arc
     return {
@@ -53,12 +55,13 @@ export const ArcSeries = <T extends object>(props: ArcSeriesProps<T>) => {
       padAngle,
     }
   })
-  const total: number = data.reduce((acc, d) => acc + d[dataKey], 0)
+  const total: number = values.reduce((acc, v) => acc + v, 0)
   return (
     <React.Fragment>
       {arcsData.map((arcProps, index) => {
         const item = data[index]
-        const percent = (total === 0 ? 0 : (item[dataKey] / total) * 100).toPrecision(3)
+        if (!values[index]) return null
+        const percent = ((values[index] / total) * 100).toPrecision(3)
         const handlers = generateHandlers(item, {
           name: `${dataKey} ${item[dataKey]}`,
           value: `${percent}%`,
@@ -73,7 +76,7 @@ export const ArcSeries = <T extends object>(props: ArcSeriesProps<T>) => {
           },
         }
         if (isFunction(children)) {
-          return processTooltipHandlers(children(item, childProps, index), handlers)
+          return processTooltipHandlers(children(item as T, childProps, index), handlers, index)
         }
         return <Arc key={index} {...childProps} {...handlers} />
       })}

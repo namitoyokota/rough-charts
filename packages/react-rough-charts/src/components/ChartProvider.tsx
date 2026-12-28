@@ -1,108 +1,98 @@
 import * as React from 'react'
 import { RoughProvider } from 'react-roughjs'
-import * as d3Scale from 'd3-scale'
-import { ChartContext, ChartContextArgument, ScaleData, TooltipData } from '../ChartContext'
-import { isNil } from '../utils'
-
-const { Provider } = ChartContext
-const emptyData: object[] = []
-const defaultMargin = {
-  top: 10,
-  right: 10,
-  bottom: 50,
-  left: 50,
-}
+import {
+  ChartContext,
+  type ChartContextArgument,
+  type Registration,
+  type TooltipData,
+} from '../ChartContext'
+import { chartScales } from '../scales'
 
 export interface ChartProviderProps extends ChartContextArgument {
   children?: React.ReactNode
   viewBox?: string
+  title?: string
+  description?: string
+  'aria-label'?: string
 }
 
-/**
- * The `ChartProvider` is a root component for other components.
- */
-export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
-  const [innerHeight, setInnerHeight] = React.useState(0)
-  const [innerWidth, setInnerWidth] = React.useState(0)
+export function ChartProvider(props: ChartProviderProps) {
+  const {
+    children,
+    width: fixedWidth,
+    height: fixedHeight,
+    options,
+    description,
+    title,
+    viewBox,
+  } = props
+  const { top = 10, right = 10, bottom = 50, left = 50 } = props.margin ?? {}
+  const id = React.useId()
   const ref = React.useRef<SVGSVGElement>(null)
-  const internalXScale = d3Scale.scaleBand()
-  const internalYScale = d3Scale.scaleLinear()
-  const [scaleData, setScaleData] = React.useState<ScaleData<any>>({
-    barDataKeys: [],
-    lineDataKeys: [],
-    circleDataKeys: [],
-    areaDataKeys: [],
-    xScale: props.xScale || internalXScale,
-    yScale: props.yScale || internalYScale,
-    userXScale: props.xScale,
-    userYScale: props.yScale,
-    internalXScale,
-    internalYScale,
-  })
-  const [tooltipData, setTooltipData] = React.useState<TooltipData>({
-    x: -1,
-    y: -1,
-    showToolTip: false,
-    name: '',
-    value: '',
-    activeItem: null,
-  })
-
-  React.useEffect(() => {
-    const handleResize = () => {
-      if (ref.current?.parentElement && (isNil(props.height) || isNil(props.width))) {
-        const boundingRect = ref.current.parentElement.getBoundingClientRect()
-        setInnerHeight(boundingRect.height)
-        setInnerWidth(boundingRect.width)
-      }
+  const [size, setSize] = React.useState({ width: 0, height: 0 })
+  const [entries, setEntries] = React.useState<Registration[]>([])
+  const [tooltipData, setTooltipData] = React.useState<TooltipData | null>(null)
+  const register = React.useCallback((entry: Registration) => {
+    setEntries((prev) => [...prev, entry])
+    return () => setEntries((prev) => prev.filter((e) => e !== entry))
+  }, [])
+  React.useLayoutEffect(() => {
+    const parent = ref.current?.parentElement
+    if (!parent || (fixedWidth !== undefined && fixedHeight !== undefined)) return
+    const measure = () => {
+      const { width, height } = parent.getBoundingClientRect()
+      setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }))
     }
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [props.height, props.width, ref.current])
-
-  const height = !isNil(props.height) ? props.height : innerHeight
-  const width = !isNil(props.width) ? props.width : innerWidth
-
-  const { margin: propsMargin } = props
-  const margin = {
-    ...defaultMargin,
-    ...propsMargin,
-  }
-  const shouldRenderChildren = height > 0 && width > 0
+    measure()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure)
+      return () => window.removeEventListener('resize', measure)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(parent)
+    return () => observer.disconnect()
+  }, [fixedWidth, fixedHeight])
+  const width = Math.max(0, fixedWidth ?? size.width)
+  const height = Math.max(0, fixedHeight ?? size.height)
+  const contentWidth = Math.max(0, width - left - right)
+  const contentHeight = Math.max(0, height - top - bottom)
+  const { data, xScale, yScale } = props
+  const scaleData = React.useMemo(
+    () => chartScales(entries, { data, xScale, yScale }, contentWidth, contentHeight),
+    [entries, data, xScale, yScale, contentWidth, contentHeight],
+  )
+  React.useEffect(() => {
+    setTooltipData(null)
+  }, [scaleData])
   return (
-    <Provider
+    <ChartContext.Provider
       value={{
-        ...props,
-        data: props.data ?? emptyData,
-        options: props.options ?? {},
-        xScale: scaleData.xScale,
-        yScale: scaleData.yScale,
-        height,
-        width,
-        margin,
+        data: props.data ?? [],
+        options: options ?? {},
+        contentWidth,
+        contentHeight,
         scaleData,
-        setScaleData: (f) => setScaleData(f),
-        contentHeight: height - margin.bottom - margin.top,
-        contentWidth: width - margin.left - margin.right,
+        register,
         tooltipData,
-        setTooltipData: (f) => setTooltipData(f),
+        setTooltipData,
       }}
     >
-      <svg height={height} width={width} ref={ref} viewBox={props.viewBox}>
-        <RoughProvider
-          transform={`translate(${margin.left}, ${margin.top})`}
-          config={{
-            options: props.options,
-          }}
-        >
-          {shouldRenderChildren && props.children}
+      <svg
+        ref={ref}
+        width={width}
+        height={height}
+        viewBox={viewBox}
+        role="group"
+        aria-label={props['aria-label'] ?? title ?? 'Chart'}
+        aria-describedby={description ? id : undefined}
+      >
+        {title && <title>{title}</title>}
+        {description && <desc id={id}>{description}</desc>}
+        <RoughProvider transform={`translate(${left}, ${top})`} config={{ options }}>
+          {contentWidth > 0 && contentHeight > 0 && children}
         </RoughProvider>
       </svg>
-    </Provider>
+    </ChartContext.Provider>
   )
 }
-
-ChartProvider.displayName = 'ChartProvider'
-
 export default ChartProvider

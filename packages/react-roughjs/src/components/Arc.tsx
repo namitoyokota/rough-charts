@@ -13,7 +13,7 @@ export interface ArcProps extends BaseOptions {
 }
 
 export const Arc: React.FC<ArcProps> = (props) => {
-  useDrawEffect(
+  return useDrawEffect(
     'arc',
     [
       props.x ?? 0,
@@ -27,7 +27,6 @@ export const Arc: React.FC<ArcProps> = (props) => {
     ],
     props,
   )
-  return null
 }
 
 Arc.displayName = 'Arc'

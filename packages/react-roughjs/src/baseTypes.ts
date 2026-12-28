@@ -12,12 +12,17 @@ export interface RoughOptions extends Options {
   fillStyle?: fillStyleType
 }
 export interface Handlers {
-  onClick?: (e: MouseEvent) => any
-  onMouseOver?: (e: MouseEvent) => any
-  onMouseOut?: (e: MouseEvent) => any
-  onMouseMove?: (e: MouseEvent) => any
+  onClick?: (e: MouseEvent) => void
+  onMouseOver?: (e: MouseEvent) => void
+  onMouseOut?: (e: MouseEvent) => void
+  onMouseMove?: (e: MouseEvent) => void
 }
 export interface BaseOptions extends Handlers {
+  'aria-label'?: string
+  onFocus?: React.FocusEventHandler<SVGGElement>
+  onBlur?: React.FocusEventHandler<SVGGElement>
+  onKeyDown?: React.KeyboardEventHandler<SVGGElement>
+  onPointerDown?: React.PointerEventHandler<SVGGElement>
   options?: RoughOptions
   transform?: string
   opacity?: number

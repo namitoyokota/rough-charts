@@ -1,68 +1,51 @@
-import { RoughOptions } from 'react-roughjs'
-import { ScaleBand, ScaleLinear } from 'd3-scale'
 import * as React from 'react'
+import type { ScaleLinear } from 'd3-scale'
+import type { RoughOptions } from 'react-roughjs'
+import type { Scale, Row, BaseChartComponentProps } from './baseTypes'
 
-export type Margin = {
-  top?: number
-  bottom?: number
-  left?: number
-  right?: number
+export interface ChartContextArgument extends BaseChartComponentProps {
+  width?: number
+  height?: number
+  margin?: Partial<Record<'left' | 'right' | 'top' | 'bottom', number>>
+  xScale?: Scale
+  yScale?: ScaleLinear<number, number>
 }
-export type DataKey =
-  'xDataKey' | 'yDataKey' | 'barDataKeys' | 'lineDataKeys' | 'circleDataKeys' | 'areaDataKeys'
-
-export interface ScaleData<T> {
-  xDataKey?: keyof T
-  yDataKey?: keyof T
-  barDataKeys: (keyof T)[]
-  lineDataKeys: (keyof T)[]
-  circleDataKeys: (keyof T)[]
-  areaDataKeys: (keyof T)[]
-  internalXScale: ScaleBand<any>
-  internalYScale: ScaleLinear<number, number>
-  xScale: ScaleBand<any> | ScaleLinear<number, number>
-  yScale: ScaleLinear<number, number>
-  userXScale?: any
-  userYScale?: any
-  barScale?: ScaleBand<any>
-}
-export interface TooltipData<T = any> {
-  showToolTip: boolean
+export interface TooltipData {
   x: number
   y: number
   name: string
   value: string
-  activeItem: T
+  activeItem: object
+  target: Element
 }
-
-export interface ChartContextArgument<T = any> {
-  data?: T[]
-  /** If it doesn't set, it will keep the same with parent width */
-  width?: number
-  /** if it doesn't set, it will keep the same with parent height */
-  height?: number
-  options?: RoughOptions
-  margin?: Margin
-  /**
-   * If it doesn't set, it will be d3.scaleBand().
-   * Passing a customized scale to override the default behavior. */
-  xScale?: any
-  /**
-   * If it doesn't set, it will be d3.scaleLiner().
-   * Passing a customized scale to override the default behavior. */
-  yScale?: any
+export type DataKey =
+  'xDataKey' | 'yDataKey' | 'barDataKeys' | 'lineDataKeys' | 'circleDataKeys' | 'areaDataKeys'
+export interface Registration {
+  kind: DataKey
+  key: string
+  data?: object[]
 }
-
-export interface ChartContextReturn<T = any> extends Required<ChartContextArgument<T>> {
-  margin: Required<Margin>
+interface ChartContextValue {
+  data: object[]
+  options: RoughOptions
   contentHeight: number
   contentWidth: number
-  scaleData: ScaleData<T>
-  setScaleData: (f: (scaleData: ScaleData<T>) => ScaleData<T>) => void
-  tooltipData: TooltipData<T>
-  setTooltipData: (f: (data: TooltipData<T>) => TooltipData<T>) => void
+  scaleData: {
+    xDataKey?: string
+    xScale: Scale
+    yScale: ScaleLinear<number, number>
+    baseline: number
+    barDataKeys: string[]
+    areaDataKeys: string[]
+  }
+  register: (entry: Registration) => () => void
+  tooltipData: TooltipData | null
+  setTooltipData: React.Dispatch<React.SetStateAction<TooltipData | null>>
 }
 
-export const ChartContext = React.createContext<ChartContextReturn | null>(null)
+export const ChartContext = React.createContext<ChartContextValue | null>(null)
 
-export default ChartContext
+// Data keys cross the context boundary independently of the provider's inferred row type.
+export function rowsOf(data: object[]): Row[] {
+  return data as Row[]
+}

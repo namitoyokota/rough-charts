@@ -10,7 +10,8 @@
     "dev": "tsdown --config ../../tsdown.config.ts --watch --no-clean",
     "typecheck": "tsc -p tsconfig.json && tsc -p tests",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "tsc -p .storybook && storybook build"
+    "build-storybook": "tsc -p .storybook && storybook build",
+    "test:components": "playwright test --config tests/playwright.config.ts"
   },
   "repository": "https://github.com/beizhedenglong/rough-charts",
   "author": "https://github.com/beizhedenglong",
@@ -20,6 +21,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@storybook/react-vite": "^11.1.0",
     "@types/d3-array": "3.2.2",
     "@types/react": "19.3.4",

@@ -8,8 +8,11 @@ export interface CircleProps extends BaseOptions {
   diameter?: number
 }
 export const Circle: React.FC<CircleProps> = (props) => {
-  useDrawEffect('circle', [props.x ?? 0, props.y ?? 0, props.diameter ?? 0, props.options], props)
-  return null
+  return useDrawEffect(
+    'circle',
+    [props.x ?? 0, props.y ?? 0, props.diameter ?? 0, props.options],
+    props,
+  )
 }
 
 Circle.displayName = 'Circle'

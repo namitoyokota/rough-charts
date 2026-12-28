@@ -18,7 +18,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm install --lockfile-only",
     "storybook": "pnpm build:libs && pnpm --filter rough-charts run storybook",
-    "build-storybook": "pnpm build:libs && pnpm --filter rough-charts run build-storybook"
+    "build-storybook": "pnpm build:libs && pnpm --filter rough-charts run build-storybook",
+    "test:components": "pnpm build:libs && pnpm --filter rough-charts run test:components"
   },
   "devDependencies": {
     "typescript": "7.1.2",
