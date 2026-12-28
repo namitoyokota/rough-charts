@@ -1,4 +1,3 @@
-/* eslint-disable react/no-array-index-key */
 import * as React from 'react'
 import { Line } from 'react-roughjs'
 import { useChartContext } from '../hooks/useChartContext'
@@ -15,12 +14,8 @@ export interface YAxisProps extends BaseChartComponentProps {
 }
 
 export const YAxis: React.FC<YAxisProps> = (props) => {
-  const {
-    tickSize = 10, fontSize = 16, format, tickCount = 10, startFromX,
-  } = props
-  const {
-    options, contentHeight, scaleData,
-  } = useChartContext(props, 'yDataKey')
+  const { tickSize = 10, fontSize = 16, format, tickCount = 10, startFromX } = props
+  const { options, contentHeight, scaleData } = useChartContext(props, 'yDataKey')
   const { yScale: scale, xScale } = scaleData
   if (!scale || !xScale) {
     return null
@@ -43,33 +38,29 @@ export const YAxis: React.FC<YAxisProps> = (props) => {
           ...options,
         }}
       />
-      {
-        ticks.map((t, index) => (
-          <React.Fragment
-            key={index}
+      {ticks.map((t, index) => (
+        <React.Fragment key={index}>
+          <Line
+            x1={startX - tickSize}
+            x2={startX}
+            y1={scale(t)}
+            y2={scale(t)}
+            options={{
+              strokeWidth: 2,
+              ...options,
+            }}
+          />
+          <text
+            x={startX - tickSize}
+            y={scale(t) + fontSize / 3}
+            stroke={options.stroke}
+            fill={options.stroke}
+            textAnchor="end"
           >
-            <Line
-              x1={startX - tickSize}
-              x2={startX}
-              y1={scale(t)}
-              y2={scale(t)}
-              options={{
-                strokeWidth: 2,
-                ...options,
-              }}
-            />
-            <text
-              x={startX - tickSize}
-              y={scale(t) + fontSize / 3}
-              stroke={options.stroke}
-              fill={options.stroke}
-              textAnchor="end"
-            >
-              {isFunction(format) ? format(t) : String(t)}
-            </text>
-          </React.Fragment>
-        ))
-      }
+            {isFunction(format) ? format(t) : String(t)}
+          </text>
+        </React.Fragment>
+      ))}
     </React.Fragment>
   )
 }

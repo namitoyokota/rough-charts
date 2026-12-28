@@ -2,8 +2,11 @@ import { extent } from 'd3-array'
 import * as React from 'react'
 import * as d3Scale from 'd3-scale'
 import {
-  ChartContext, ChartContextArgument, ChartContextReturn,
-  DataKey, ScaleData,
+  ChartContext,
+  ChartContextArgument,
+  ChartContextReturn,
+  DataKey,
+  ScaleData,
 } from '../ChartContext'
 import { isNil } from '../utils'
 
@@ -15,21 +18,16 @@ const getDomain = (values: number[]) => {
 export function useChartContext<T extends object>(
   props: ChartContextArgument<T>,
   scaleKeyName?: DataKey,
-):
-  ChartContextReturn<T> & {
-    contentHeight: number, contentWidth: number
-  } {
+): ChartContextReturn<T> & {
+  contentHeight: number
+  contentWidth: number
+} {
   const value = React.useContext<ChartContextReturn<T> | null>(ChartContext)
   if (value === null) {
     throw Error('Chart Components must be wrapped inside <ChartProvider>!')
   }
-  const {
-    data, contentWidth, contentHeight,
-    setScaleData, scaleData,
-  } = value
-  const {
-    userXScale, userYScale, internalXScale, internalYScale,
-  } = scaleData
+  const { data, contentWidth, contentHeight, setScaleData, scaleData } = value
+  const { userXScale, userYScale, internalXScale, internalYScale } = scaleData
   const { dataKey } = props as any
   React.useEffect(() => {
     if (!scaleKeyName) {
@@ -39,38 +37,38 @@ export function useChartContext<T extends object>(
     if (scaleKeyName === 'xDataKey') {
       if (userXScale) {
         userXScale.range([0, contentWidth])
-        setScaleData(prev => ({
+        setScaleData((prev) => ({
           ...prev,
           xScale: userXScale,
           xDataKey: dataKey,
         }))
         return
       }
-      const values = data.map(d => Reflect.get(d, dataKey))
+      const values = data.map((d) => Reflect.get(d, dataKey))
       internalXScale.range([0, contentWidth])
 
       internalXScale.domain(values)
 
-      setScaleData(prev => ({
+      setScaleData((prev) => ({
         ...prev,
         [scaleKeyName]: dataKey,
         xScale: internalXScale,
       }))
     }
-    if ((scaleKeyName === 'yDataKey') && dataKey) {
+    if (scaleKeyName === 'yDataKey' && dataKey) {
       if (userYScale) {
         userYScale.range([0, contentHeight])
-        setScaleData(prev => ({
+        setScaleData((prev) => ({
           ...prev,
           yScale: userYScale,
           yDataKey: dataKey,
         }))
       } else {
-        const values = data.map(d => Number(Reflect.get(d, dataKey)))
+        const values = data.map((d) => Number(Reflect.get(d, dataKey)))
         internalYScale.range([0, contentHeight])
         const domain = getDomain(values)
         internalYScale.domain(domain)
-        setScaleData(prev => ({
+        setScaleData((prev) => ({
           ...prev,
           [scaleKeyName]: dataKey,
           yScale: internalYScale,
@@ -78,20 +76,15 @@ export function useChartContext<T extends object>(
       }
     }
     const getSeriesScaleData = (prev: ScaleData<T>) => {
-      const {
-        yDataKey,
-      } = prev
+      const { yDataKey } = prev
       const prevDataKeys = prev[scaleKeyName] as string[]
-      const newDataKeys = prevDataKeys.indexOf(dataKey) > -1
-        ? prevDataKeys
-        : [...prevDataKeys, dataKey]
+      const newDataKeys =
+        prevDataKeys.indexOf(dataKey) > -1 ? prevDataKeys : [...prevDataKeys, dataKey]
       const newScaleData = {
         ...prev,
         [scaleKeyName]: newDataKeys,
       }
-      const {
-        barDataKeys, lineDataKeys, circleDataKeys, areaDataKeys,
-      } = newScaleData
+      const { barDataKeys, lineDataKeys, circleDataKeys, areaDataKeys } = newScaleData
 
       // TODO xScale
       if (userYScale) {
@@ -99,15 +92,16 @@ export function useChartContext<T extends object>(
         newScaleData.yScale = userYScale
       } else {
         const keys = new Set([...lineDataKeys, ...barDataKeys, ...circleDataKeys])
-        const nonStackedValues = Array.from(keys).flatMap(key => data.map(item => Number(item[key])))
-
-        const areaValues = data.map(
-          d => areaDataKeys.reduce((sum, key) => sum + Number(d[key]), 0),
+        const nonStackedValues = Array.from(keys).flatMap((key) =>
+          data.map((item) => Number(item[key])),
         )
 
+        const areaValues = data.map((d) =>
+          areaDataKeys.reduce((sum, key) => sum + Number(d[key]), 0),
+        )
 
         const values = yDataKey
-          ? data.map(d => Number(d[yDataKey]))
+          ? data.map((d) => Number(d[yDataKey]))
           : [...nonStackedValues, ...areaValues]
 
         const domain = getDomain(values)
@@ -122,20 +116,18 @@ export function useChartContext<T extends object>(
       setScaleData((prev) => {
         const newScaleData = getSeriesScaleData(prev)
 
-        const barScale = d3Scale
-          .scaleBand()
-          .domain(newScaleData[scaleKeyName] as string[])
+        const barScale = d3Scale.scaleBand().domain(newScaleData[scaleKeyName] as string[])
 
         newScaleData.barScale = barScale
         return newScaleData
       })
     }
     if (
-      (scaleKeyName === 'lineDataKeys')
-      || (scaleKeyName === 'circleDataKeys')
-      || (scaleKeyName === 'areaDataKeys')
+      scaleKeyName === 'lineDataKeys' ||
+      scaleKeyName === 'circleDataKeys' ||
+      scaleKeyName === 'areaDataKeys'
     ) {
-      setScaleData(prev => getSeriesScaleData(prev))
+      setScaleData((prev) => getSeriesScaleData(prev))
     }
   }, [scaleKeyName, dataKey, contentHeight, contentWidth, data])
   const margin = {
@@ -150,7 +142,7 @@ export function useChartContext<T extends object>(
     contentWidth: width - margin.left - margin.right,
     contentHeight: height - margin.top - margin.bottom,
     options: {
-      ...(value.options),
+      ...value.options,
       ...(props.options || {}),
     },
     margin,

@@ -5,7 +5,8 @@ export type RoughConfig = NonNullable<Parameters<typeof rough.svg>[1]>
 type Options = NonNullable<RoughConfig['options']>
 
 export type Point = [number, number]
-export type fillStyleType = 'hachure' | 'solid' | 'zigzag' | 'cross-hatch' | 'dots' | 'sunburst' | 'dashed' | 'zigzag-line'
+export type fillStyleType =
+  'hachure' | 'solid' | 'zigzag' | 'cross-hatch' | 'dots' | 'sunburst' | 'dashed' | 'zigzag-line'
 
 export interface RoughOptions extends Options {
   fillStyle?: fillStyleType
@@ -18,8 +19,8 @@ export interface Handlers {
 }
 export interface BaseOptions extends Handlers {
   options?: RoughOptions
-  transform?: string,
-  opacity?: number,
+  transform?: string
+  opacity?: number
   cursor?: string
   strokeDasharray?: string
 }

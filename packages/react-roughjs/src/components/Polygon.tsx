@@ -13,5 +13,4 @@ export const Polygon: React.FC<PolygonProps> = (props) => {
 
 Polygon.displayName = 'Polygon'
 
-
 export default Polygon

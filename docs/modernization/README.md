@@ -52,18 +52,29 @@ Version sources were npm registry metadata and Browserslist with `caniuse-lite@1
 
 **Carry into phase 4** — Review stroke variation after Rough.js 4, group initialization after mount, zero-total arcs, custom scale behavior and native mouse handlers. The drawing context now exposes a nullable context and a group root. YAxis formatters receive numeric linear ticks, and AreaSeries requires an area-capable curve. Include these typing changes in the 1.0 migration guide.
 
-**Next step** — Complete phase 3 builds and scripts. The legacy build and Storybook commands are retired. Their manifests remain available at commit `46aa389`, and the old configuration files remain for comparison. Storybook has a separate compiler scope but still needs the phase 6 migration. Package entry points still target future build output. Replace the chart compiler's source path mapping with built declarations when validating package consumers.
-
 ## 3. Replace the legacy toolchain
 
-- [x] **Bootstrap before phase 2.** Pin pnpm in `packageManager`, set the development Node version, add `pnpm-workspace.yaml` for `packages/*` and give the private root a distinct name. Link `react-roughjs` with `workspace:^`. Verify resolution points to this checkout.
-- [x] **Bootstrap before phase 2.** Create one root `pnpm-lock.yaml` and verify a fresh frozen install. Keep the old build configuration available for comparison until the replacement builds pass.
-- [ ] Configure [tsdown](https://tsdown.dev/options/output-format) for both library entry points, declarations and watch mode. Use Vite for Storybook and consumer examples. Replace Microbundle and Parcel, and ensure watch mode rebuilds downstream examples.
-- [ ] Share a strict TypeScript base with automatic JSX, explicit module resolution and separate output directories. Audit the root declaration shim and remove ambient workarounds once real types resolve.
-- [ ] Replace the legacy ESLint preset with flat config, typescript-eslint and React Hooks rules. Add formatting checks. Review old Husky and Commitizen hooks so installs and CI never require an interactive terminal.
-- [ ] Provide root scripts for `dev`, `build`, `typecheck`, `lint` and `format:check`. Add test and Storybook scripts as those phases land. Replace Lerna versioning with Changesets and configure dependent package updates. Once dependency-ordered builds pass, remove `yarn.lock`, Lerna configuration and superseded scripts.
+**Complete · 2026-12-27.** Use the Node version in [`.nvmrc`](../../.nvmrc) and the pnpm version in the [root manifest](../../package.json). All commands below run from the repository root.
 
-**Exit check** — From a fresh clone, `pnpm install --frozen-lockfile`, `pnpm build` and `pnpm dev` work without globally installed legacy tools.
+- [x] Pin Node 26.15.1 and pnpm 12.31.0. Link the two libraries, private playground and lint tooling in a single workspace with strict peer checks.
+- [x] Verify a frozen install with no existing modules or build outputs. Remove the old Yarn lockfile, Lerna config, obsolete JSON declaration shim and legacy build scripts.
+- [x] Use [tsdown](../../tsdown.config.ts) to emit ESM, CommonJS, source maps and matching declarations into separate package dist directories. Build drawings before charts and charts before the Vite playground.
+- [x] Share [strict TypeScript settings](../../tsconfig.base.json) and automatic JSX. Build declarations and consumer examples against built dependency types. Keep the source mapping for standalone library type checks.
+- [x] Use [ESLint flat config](../../tools/lint/index.js), React Hooks rules and Prettier. Remove obsolete lint suppressions. No Husky, Commitizen or interactive install hooks are required.
+- [x] Provide root scripts and [Changesets](../../.changeset/config.json) with dependent patch updates and automatic commits disabled. Verify the proposed 1.0.0 version changes in a disposable workspace.
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Install the workspace. Optional tsdown skills can remain unapproved. |
+| `pnpm dev` | Build the libraries, watch both and serve the [playground](../../examples/playground/main.tsx) with Vite. Use the URL printed in the terminal. |
+| `pnpm build` | Build the libraries and type-check and bundle the playground. Use `pnpm build:libs` for libraries alone. |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check` | Check sources, public API fixtures, lint rules and code formatting. Use `pnpm format` to apply formatting. |
+| `pnpm storybook`, `pnpm build-storybook` | Start or statically build Storybook 11 with React and Vite. Only the bar example is enabled until phase 6. |
+| `pnpm changeset`, `pnpm changeset status` | Write a release note or inspect the release plan. Run `pnpm version-packages` only when preparing a release. It edits versions, changelogs and the lockfile locally. |
+
+**Verification** — A fresh copy passed installation, formatting, linting, type checks and both production builds. In Chrome, edits to each library appeared in the running playground. A drawing context edit can trigger a wider refresh. The [CI workflow](../../.github/workflows/nodejs.yml) runs checks on the development Node version. Pages deployment is paused so the single example cannot replace the live gallery.
+
+**Follow-up** — typescript-eslint 8.77.0 requires TypeScript below 6.1, so the [private lint package](../../tools/lint/package.json) uses TypeScript 6.0.x. Remove that pin once the parser supports TypeScript 7. Both libraries compile with 7.1.2. Address the 38 existing explicit-any and effect dependency warnings in phase 4. Migrate the old stories and include them in lint and formatting checks in phase 6. Restore deployment and add the supported Node matrix in phase 7.
 
 ## 4. Modernize drawing and chart components
 
@@ -102,7 +113,7 @@ Version sources were npm registry metadata and Browserslist with `caniuse-lite@1
 - [ ] Use Playwright for actual SVG layout, resize, hover, click, touch, keyboard and hydration checks in Chromium, Firefox and WebKit. Supplement with real Safari and Edge checks for the support matrix.
 - [ ] Stabilize visual tests with fixed Rough.js seeds, fonts, viewport and data. Assert geometry and behavior separately. Require review of screenshot changes.
 - [ ] Automate phase 5 tarball tests in isolated fixtures, including installation of the matching local drawing tarball for the chart dependency. Exercise minimum and current React and TypeScript versions.
-- [ ] Replace the Node 13 workflow in [nodejs.yml](../../.github/workflows/nodejs.yml) with maintained GitHub Actions, pnpm caching and frozen installs. Run formatting, lint, type checks, tests and both builds on Node 24 and 26 for pull requests and default-branch pushes.
+- [ ] Expand the development Node workflow in [nodejs.yml](../../.github/workflows/nodejs.yml) with maintained GitHub Actions, pnpm caching and frozen installs. Run formatting, lint, type checks, tests and both builds on Node 24 and 26 for pull requests and default-branch pushes.
 - [ ] Run browser and package checks against built artifacts. Upload failure traces and screenshot diffs. Separate Pages deployment from validation, use minimal permissions and deploy only successful default-branch builds.
 
 **Exit check** — A clean pull request passes every required job. Confirm a broken export and a duplicate event handler each fail the relevant test before removing the deliberate failures.

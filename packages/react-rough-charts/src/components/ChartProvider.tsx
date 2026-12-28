@@ -1,20 +1,21 @@
 import * as React from 'react'
 import { RoughProvider } from 'react-roughjs'
 import * as d3Scale from 'd3-scale'
-import {
-  ChartContext, ChartContextArgument, ScaleData, TooltipData,
-} from '../ChartContext'
+import { ChartContext, ChartContextArgument, ScaleData, TooltipData } from '../ChartContext'
 import { isNil } from '../utils'
 
 const { Provider } = ChartContext
 const emptyData: object[] = []
 const defaultMargin = {
-  top: 10, right: 10, bottom: 50, left: 50,
+  top: 10,
+  right: 10,
+  bottom: 50,
+  left: 50,
 }
 
 export interface ChartProviderProps extends ChartContextArgument {
   children?: React.ReactNode
-  viewBox?: string;
+  viewBox?: string
 }
 
 /**
@@ -47,7 +48,6 @@ export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
     activeItem: null,
   })
 
-
   React.useEffect(() => {
     const handleResize = () => {
       if (ref.current?.parentElement && (isNil(props.height) || isNil(props.width))) {
@@ -60,7 +60,6 @@ export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [props.height, props.width, ref.current])
-
 
   const height = !isNil(props.height) ? props.height : innerHeight
   const width = !isNil(props.width) ? props.width : innerWidth
@@ -83,19 +82,14 @@ export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
         width,
         margin,
         scaleData,
-        setScaleData: f => setScaleData(f),
+        setScaleData: (f) => setScaleData(f),
         contentHeight: height - margin.bottom - margin.top,
         contentWidth: width - margin.left - margin.right,
         tooltipData,
-        setTooltipData: f => setTooltipData(f),
+        setTooltipData: (f) => setTooltipData(f),
       }}
     >
-      <svg
-        height={height}
-        width={width}
-        ref={ref}
-        viewBox={props.viewBox}
-      >
+      <svg height={height} width={width} ref={ref} viewBox={props.viewBox}>
         <RoughProvider
           transform={`translate(${margin.left}, ${margin.top})`}
           config={{

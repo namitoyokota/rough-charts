@@ -3,7 +3,8 @@ import { Scale } from './baseTypes'
 
 export const isNil = (x: unknown): x is null | undefined => x == null
 
-export const isFunction = (x: unknown): x is Function => typeof x === 'function'
+export const isFunction = (x: unknown): x is (...args: never[]) => unknown =>
+  typeof x === 'function'
 
 // A custom band domain can omit rows. Preserve the original render-child index.
 export function scaleRows<T>(rows: T[], key: keyof T, scale: Scale) {
@@ -14,7 +15,7 @@ export function scaleRows<T>(rows: T[], key: keyof T, scale: Scale) {
 }
 
 export const getBandWidth = (scale: Scale) => {
-  const ticks = ('ticks' in scale) ? scale.ticks() : scale.domain()
+  const ticks = 'ticks' in scale ? scale.ticks() : scale.domain()
   if (ticks.length <= 1) {
     const [low, high] = scale.range()
     return Math.abs(high - low)
@@ -25,13 +26,14 @@ export const getBandWidth = (scale: Scale) => {
 }
 
 export const processTooltipHandlers = (
-  child: React.ReactNode, handlers: Record<string, (e: MouseEvent) => void>,
+  child: React.ReactNode,
+  handlers: Record<string, (e: MouseEvent) => void>,
 ) => {
   if (!React.isValidElement<typeof handlers>(child)) {
     return null
   }
-  const additionalProps = Object.entries(handlers)
-    .reduce<typeof handlers>((acc, [handlerName, f]) => {
+  const additionalProps = Object.entries(handlers).reduce<typeof handlers>(
+    (acc, [handlerName, f]) => {
       if (child.props[handlerName]) {
         acc[handlerName] = (e) => {
           f(e)
@@ -41,6 +43,8 @@ export const processTooltipHandlers = (
         acc[handlerName] = f
       }
       return acc
-    }, {})
+    },
+    {},
+  )
   return React.cloneElement(child, additionalProps)
 }

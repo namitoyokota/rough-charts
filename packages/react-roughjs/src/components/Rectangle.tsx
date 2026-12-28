@@ -3,19 +3,15 @@ import { BaseOptions } from '../baseTypes'
 import { useDrawEffect } from '../useDrawEffect'
 
 export interface RectangleProps extends BaseOptions {
-  x?: number,
-  y?: number,
-  width?: number,
-  height?: number,
+  x?: number
+  y?: number
+  width?: number
+  height?: number
 }
 
 export const Rectangle: React.FC<RectangleProps> = (props) => {
-  const {
-    x = 0, y = 0, width = 0, height = 0, options,
-  } = props
-  useDrawEffect('rectangle', [
-    x, y, width, height, options,
-  ], props)
+  const { x = 0, y = 0, width = 0, height = 0, options } = props
+  useDrawEffect('rectangle', [x, y, width, height, options], props)
   return null
 }
 

@@ -1,4 +1,3 @@
-/* eslint-disable react/no-array-index-key */
 import * as React from 'react'
 import { Rectangle, RectangleProps } from 'react-roughjs'
 import { useChartContext } from '../hooks/useChartContext'
@@ -7,21 +6,15 @@ import { isFunction, getBandWidth, processTooltipHandlers } from '../utils'
 import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
 
 export interface BarSeriesProps<T extends object> extends BaseChartComponentProps {
-  dataKey: string,
+  dataKey: string
   /** Use for handling event and rendering customized shapes/styles */
   children?: (item: T, props: RectangleProps, index: number) => React.JSX.Element
 }
 
-export const BarSeries  = <T extends object>(props: BarSeriesProps<T>) => { // eslint-disable-line
-  const {
-    dataKey, options,
-  } = props
-  const {
-    data, contentHeight, scaleData,
-  } = useChartContext(props, 'barDataKeys')
-  const {
-    xScale, barScale, yScale, xDataKey,
-  } = scaleData
+export const BarSeries = <T extends object>(props: BarSeriesProps<T>) => {
+  const { dataKey, options } = props
+  const { data, contentHeight, scaleData } = useChartContext(props, 'barDataKeys')
+  const { xScale, barScale, yScale, xDataKey } = scaleData
   const { generateHandlers } = useTooltipGenerator(props)
   if (!dataKey) {
     throw Error('dataKey is Required!')
@@ -36,8 +29,7 @@ export const BarSeries  = <T extends object>(props: BarSeriesProps<T>) => { // e
   const generateChildProps = (item: Record<PropertyKey, any>) => {
     const x = xScale(item[xDataKey])
     if (x === undefined) return null
-    barScale
-      .range([x + offset, x + width - offset])
+    barScale.range([x + offset, x + width - offset])
     const min = yScale.domain()[0]
     const y0 = yScale(0)
     const itemY = yScale(item[dataKey])
@@ -59,29 +51,23 @@ export const BarSeries  = <T extends object>(props: BarSeriesProps<T>) => { // e
   const { children } = props
   return (
     <React.Fragment>
-      {
-        data.map((item, index) => {
-          const handlers = generateHandlers(item, {
-            name: `${dataKey}`,
-            value: `${item[dataKey]}`,
-          })
-          const childProps = generateChildProps(item)
-          if (!childProps) return null
-          return isFunction(children)
-            ? processTooltipHandlers(children(item as T, childProps, index), handlers) : (
-              <Rectangle
-                key={index}
-                {...childProps}
-                {...handlers}
-              />
-            )
+      {data.map((item, index) => {
+        const handlers = generateHandlers(item, {
+          name: `${dataKey}`,
+          value: `${item[dataKey]}`,
         })
-      }
+        const childProps = generateChildProps(item)
+        if (!childProps) return null
+        return isFunction(children) ? (
+          processTooltipHandlers(children(item as T, childProps, index), handlers)
+        ) : (
+          <Rectangle key={index} {...childProps} {...handlers} />
+        )
+      })}
     </React.Fragment>
   )
 }
 
 BarSeries.displayName = 'BarSeries'
-
 
 export default BarSeries

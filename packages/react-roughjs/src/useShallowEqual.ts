@@ -7,9 +7,7 @@ const isEqual = (depsA: any[] = [], depsB: any[] = []) => {
   }
   return depsA.every((a, index) => shallowEqual(a, depsB[index]))
 }
-export const useShallowEqual = (
-  f: React.EffectCallback, deps: any[],
-) => {
+export const useShallowEqual = (f: React.EffectCallback, deps: any[]) => {
   const ref = React.useRef<unknown[]>([])
   if (!isEqual(ref.current, deps)) {
     ref.current = deps

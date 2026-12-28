@@ -1,33 +1,27 @@
 name: Node CI
 
-on: 
+on:
   pull_request:
-    branches: 
-      - master
   push:
-    branches: 
-      - master
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
-    - uses: actions/checkout@v1
-    - uses: actions/setup-node@v1
-      with:
-        node-version: 13.9.0
-    - name: yarn install, build, and test
-      run: |
-        yarn 
-        yarn build && yarn build-storybook
-      env:
-        CI: true
-    - name: deploy gh-pages
-      uses: peaceiris/actions-gh-pages@v2.5.0
-      if: github.event_name == 'push'
-      env:
-        PERSONAL_TOKEN: ${{ secrets.GH_TOKEN }}
-        PUBLISH_BRANCH: gh-pages
-        PUBLISH_DIR: ./packages/react-rough-charts/storybook-static
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm build-storybook

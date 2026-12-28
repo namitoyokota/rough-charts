@@ -6,9 +6,13 @@ import { Context } from './components/Context'
 import { BaseOptions, RoughOptions } from './baseTypes'
 import { loopHandlers } from './utils'
 
-export type DrawFunction = 'line' | 'rectangle' | 'ellipse' | 'circle' | 'linearPath' | 'polygon' | 'arc' | 'curve' | 'path'
+export type DrawFunction =
+  'line' | 'rectangle' | 'ellipse' | 'circle' | 'linearPath' | 'polygon' | 'arc' | 'curve' | 'path'
 
-const createSvgNode = (tagName: 'rect' | 'path', attributes: Record<string, unknown>): SVGElement => {
+const createSvgNode = (
+  tagName: 'rect' | 'path',
+  attributes: Record<string, unknown>,
+): SVGElement => {
   const common = {
     opacity: '0',
     fill: 'black',
@@ -26,7 +30,9 @@ const createSvgNode = (tagName: 'rect' | 'path', attributes: Record<string, unkn
   return node
 }
 export function useDrawEffect<T extends DrawFunction>(
-  drawFnName: T, deps: Parameters<RoughSVG[T]>, props: BaseOptions = {},
+  drawFnName: T,
+  deps: Parameters<RoughSVG[T]>,
+  props: BaseOptions = {},
 ) {
   const value = React.useContext(Context)
   const nodeRef = React.useRef<SVGGElement>(null)
@@ -35,7 +41,9 @@ export function useDrawEffect<T extends DrawFunction>(
   if (!value) {
     throw Error('Wrap Component inside <RoughProvider>')
   }
-  const draw = value.rough[drawFnName].bind(value.rough) as (...args: Parameters<RoughSVG[T]>) => SVGGElement
+  const draw = value.rough[drawFnName].bind(value.rough) as (
+    ...args: Parameters<RoughSVG[T]>
+  ) => SVGGElement
   const createHitTarget = () => {
     switch (drawFnName) {
       case 'rectangle':
@@ -52,7 +60,7 @@ export function useDrawEffect<T extends DrawFunction>(
           fill: pathOptions.fill ? 'black' : 'none',
         })
       default:
-        const options = (deps[deps.length - 1] || {})
+        const options = deps[deps.length - 1] || {}
         const newOptions: RoughOptions = {
           ...(options as any),
           fill: 'black',
@@ -66,11 +74,20 @@ export function useDrawEffect<T extends DrawFunction>(
     }
   }
   const {
-    transform, opacity, onClick, onMouseOut, onMouseOver,
-    cursor, strokeDasharray, onMouseMove,
+    transform,
+    opacity,
+    onClick,
+    onMouseOut,
+    onMouseOver,
+    cursor,
+    strokeDasharray,
+    onMouseMove,
   } = props
   const handlers = {
-    onClick, onMouseOut, onMouseOver, onMouseMove,
+    onClick,
+    onMouseOut,
+    onMouseOver,
+    onMouseMove,
   }
   const setAttribute = (node: SVGElement, attrs: Record<string, string | number | undefined>) => {
     Object.keys(attrs).forEach((attrName) => {
@@ -136,7 +153,7 @@ export function useDrawEffect<T extends DrawFunction>(
         }
       }
     }
-    return () => { }
+    return () => {}
   }, [value.root, ...deps])
   return value
 }

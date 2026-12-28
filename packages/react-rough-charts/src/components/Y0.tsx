@@ -3,12 +3,13 @@ import { Line } from 'react-roughjs'
 import { BaseChartComponentProps } from '../baseTypes'
 import { useChartContext } from '../hooks/useChartContext'
 
-export interface Y0Props extends BaseChartComponentProps {
-
-}
+export type Y0Props = BaseChartComponentProps
 
 export const Y0: React.FC<Y0Props> = (props) => {
-  const { scaleData: { yScale }, contentWidth } = useChartContext(props)
+  const {
+    scaleData: { yScale },
+    contentWidth,
+  } = useChartContext(props)
   if (!yScale) {
     return null
   }

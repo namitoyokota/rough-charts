@@ -2,10 +2,9 @@ import * as React from 'react'
 import { BaseOptions } from '../baseTypes'
 import { useDrawEffect } from '../useDrawEffect'
 
-
 export interface CircleProps extends BaseOptions {
-  x?: number,
-  y?: number,
+  x?: number
+  y?: number
   diameter?: number
 }
 export const Circle: React.FC<CircleProps> = (props) => {

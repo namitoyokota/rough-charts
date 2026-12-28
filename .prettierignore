@@ -1,0 +1,6 @@
+**/dist/
+**/storybook-static/
+pnpm-lock.yaml
+packages/react-rough-charts/stories/
+docs/modernization/baseline/
+*.md

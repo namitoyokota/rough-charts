@@ -1,4 +1,3 @@
-/* eslint-disable react/no-array-index-key */
 import * as React from 'react'
 import { Circle, CircleProps } from 'react-roughjs'
 import { BaseChartComponentProps } from '../baseTypes'
@@ -6,18 +5,14 @@ import { useChartContext } from '../hooks/useChartContext'
 import { scaleRows, getBandWidth, isFunction, processTooltipHandlers } from '../utils'
 import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
 
-
 export interface CircleSeriesProps<T extends object> extends BaseChartComponentProps {
-  dataKey: keyof T,
+  dataKey: keyof T
   children?: (item: T, props: CircleProps, index: number) => React.ReactNode
 }
 
-
-export const CircleSeries = <T extends object>(props: CircleSeriesProps<T>) => { // eslint-disable-line
+export const CircleSeries = <T extends object>(props: CircleSeriesProps<T>) => {
   const { scaleData, data, options } = useChartContext(props, 'circleDataKeys')
-  const {
-    xScale, yScale, xDataKey,
-  } = scaleData
+  const { xScale, yScale, xDataKey } = scaleData
   const { dataKey } = props
   const { generateHandlers } = useTooltipGenerator(props as any)
   if (!xScale || !yScale || !dataKey || !xDataKey) {
@@ -26,10 +21,7 @@ export const CircleSeries = <T extends object>(props: CircleSeriesProps<T>) => {
 
   const bandwidth = getBandWidth(xScale)
   const rows = scaleRows(data, xDataKey, xScale)
-  const points: [number, number][] = rows.map(({ item, x }) => ([
-    x,
-    yScale(item[dataKey]),
-  ]))
+  const points: [number, number][] = rows.map(({ item, x }) => [x, yScale(item[dataKey])])
   const { children } = props
   return (
     <React.Fragment>
@@ -50,13 +42,7 @@ export const CircleSeries = <T extends object>(props: CircleSeriesProps<T>) => {
         if (isFunction(children)) {
           return processTooltipHandlers(children(item, childProps, rowIndex), handlers)
         }
-        return (
-          <Circle
-            key={index}
-            {...childProps}
-            {...handlers}
-          />
-        )
+        return <Circle key={index} {...childProps} {...handlers} />
       })}
     </React.Fragment>
   )

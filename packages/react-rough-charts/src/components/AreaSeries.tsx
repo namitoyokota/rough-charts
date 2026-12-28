@@ -1,4 +1,3 @@
-/* eslint-disable react/no-array-index-key */
 import * as React from 'react'
 import * as d3Shape from 'd3-shape'
 import { Path, CircleProps, Circle } from 'react-roughjs'
@@ -6,7 +5,6 @@ import { BaseChartComponentProps } from '../baseTypes'
 import { useChartContext } from '../hooks/useChartContext'
 import { scaleRows, getBandWidth, isFunction, processTooltipHandlers } from '../utils'
 import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
-
 
 export interface AreaSeriesProps<T extends object> extends BaseChartComponentProps {
   dataKey: keyof T
@@ -16,17 +14,10 @@ export interface AreaSeriesProps<T extends object> extends BaseChartComponentPro
   children?: (item: T, props: CircleProps, index: number) => React.ReactNode
 }
 
-
-export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => { // eslint-disable-line
-  const {
-    scaleData, data, options,
-  } = useChartContext(props, 'areaDataKeys')
-  const {
-    xScale, yScale, xDataKey, areaDataKeys,
-  } = scaleData
-  const {
-    dataKey, curve = d3Shape.curveCardinal.tension(0.5), children, padding = 6,
-  } = props
+export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => {
+  const { scaleData, data, options } = useChartContext(props, 'areaDataKeys')
+  const { xScale, yScale, xDataKey, areaDataKeys } = scaleData
+  const { dataKey, curve = d3Shape.curveCardinal.tension(0.5), children, padding = 6 } = props
   const { generateHandlers } = useTooltipGenerator(props as any)
 
   if (!xScale || !yScale || !dataKey || !xDataKey) {
@@ -61,10 +52,11 @@ export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => { // 
       y1,
     }
   })
-  const area = d3Shape.area<Position>()
-    .x(d => d.x)
-    .y1(d => d.y1)
-    .y0(d => d.y0)
+  const area = d3Shape
+    .area<Position>()
+    .x((d) => d.x)
+    .y1((d) => d.y1)
+    .y0((d) => d.y0)
     .curve(curve)
   const areaPath = area(positions)
   if (areaPath === null) return null
@@ -98,19 +90,12 @@ export const AreaSeries = <T extends object>(props: AreaSeriesProps<T>) => { // 
         if (isFunction(children)) {
           return processTooltipHandlers(children(item, childProps, rowIndex), handlers)
         }
-        return (
-          <Circle
-            key={index}
-            {...childProps}
-            {...handlers}
-          />
-        )
+        return <Circle key={index} {...childProps} {...handlers} />
       })}
     </React.Fragment>
   )
 }
 
 AreaSeries.displayName = 'LineSeries'
-
 
 export default AreaSeries

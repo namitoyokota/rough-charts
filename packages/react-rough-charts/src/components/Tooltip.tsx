@@ -5,25 +5,18 @@ import { BaseChartComponentProps } from '../baseTypes'
 import { useChartContext } from '../hooks/useChartContext'
 import { isNil, isFunction } from '../utils'
 
-export interface TooltipProps<T=any> extends Omit<BaseChartComponentProps, 'data'>{
-  width?:number,
+export interface TooltipProps<T = any> extends Omit<BaseChartComponentProps, 'data'> {
+  width?: number
   height?: number
-  fontSize?: number,
+  fontSize?: number
   /** Use for rendering customized content */
   children?: (activeItem: T) => React.ReactNode
 }
 
-
 export const Tooltip: React.FC<TooltipProps> = (props) => {
-  const {
-    tooltipData, setTooltipData, contentWidth, options,
-  } = useChartContext(props)
-  const {
-    x, y, showToolTip, name, value, activeItem,
-  } = tooltipData
-  const {
-    width: propsWidth, height = 40, fontSize = 16, children,
-  } = props
+  const { tooltipData, setTooltipData, contentWidth, options } = useChartContext(props)
+  const { x, y, showToolTip, name, value, activeItem } = tooltipData
+  const { width: propsWidth, height = 40, fontSize = 16, children } = props
   const [internalWidth, setWidth] = React.useState(120)
   const textRef = React.useRef<SVGTextElement>(null)
   const width = isNil(propsWidth) ? internalWidth : propsWidth
@@ -68,31 +61,28 @@ export const Tooltip: React.FC<TooltipProps> = (props) => {
         top: y - height / 2,
       }}
     >
-      <svg
-        width={width + 4}
-        height={height + 4}
-      >
+      <svg width={width + 4} height={height + 4}>
         <g transform="translate(2, 2)">
           <RoughProvider>
             <Rectangle
               width={width}
               height={height}
               onMouseOver={(e) => {
-                setTooltipData(prev => ({
+                setTooltipData((prev) => ({
                   ...prev,
                   x: e.clientX,
                   y: e.clientY,
                 }))
               }}
               onMouseMove={(e) => {
-                setTooltipData(prev => ({
+                setTooltipData((prev) => ({
                   ...prev,
                   x: e.clientX,
                   y: e.clientY,
                 }))
               }}
               onMouseOut={() => {
-                setTooltipData(prev => ({
+                setTooltipData((prev) => ({
                   ...prev,
                   showToolTip: false,
                 }))
@@ -105,9 +95,7 @@ export const Tooltip: React.FC<TooltipProps> = (props) => {
               }}
             />
           </RoughProvider>
-          <RoughProvider>
-            {renderChildren()}
-          </RoughProvider>
+          <RoughProvider>{renderChildren()}</RoughProvider>
         </g>
       </svg>
     </div>

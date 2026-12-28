@@ -1,16 +1,32 @@
 {
   "name": "rough-charts-workspace",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "^24.24.0 || ^26.15.1"
   },
   "scripts": {
-    "typecheck": "pnpm -r run typecheck"
+    "dev": "pnpm build:libs && pnpm -r --parallel run dev",
+    "build:libs": "pnpm --filter './packages/*' run build",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "storybook": "pnpm build:libs && pnpm --filter rough-charts run storybook",
+    "build-storybook": "pnpm build:libs && pnpm --filter rough-charts run build-storybook"
   },
   "devDependencies": {
     "typescript": "7.1.2",
-    "@types/node": "26.6.12"
+    "@types/node": "26.6.12",
+    "@changesets/cli": "3.2.0",
+    "@rough-charts/lint": "workspace:*",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "tsdown": "0.23.13"
   }
 }
