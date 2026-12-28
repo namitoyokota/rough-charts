@@ -1,16 +1,15 @@
+import { extent } from 'd3-array'
 import * as React from 'react'
 import * as d3Scale from 'd3-scale'
 import {
   ChartContext, ChartContextArgument, ChartContextReturn,
-  DataKey, ScaleType, ScaleData,
+  DataKey, ScaleData,
 } from '../ChartContext'
-import { isNil, removeDuplicates } from '../utils'
+import { isNil } from '../utils'
 
-const getDomain = (type: ScaleType, values: number[]) => {
-  const min = Math.min(...values)
-  return (
-    type === 'scaleBand' ? values : [min > 0 ? 0 : min, Math.max(...values)]
-  )
+const getDomain = (values: number[]) => {
+  const [min, max] = extent(values)
+  return [Math.min(0, min ?? 0), max ?? 0]
 }
 
 export function useChartContext<T extends object>(
@@ -20,7 +19,7 @@ export function useChartContext<T extends object>(
   ChartContextReturn<T> & {
     contentHeight: number, contentWidth: number
   } {
-  const value = React.useContext<ChartContextReturn<T>>(ChartContext)
+  const value = React.useContext<ChartContextReturn<T> | null>(ChartContext)
   if (value === null) {
     throw Error('Chart Components must be wrapped inside <ChartProvider>!')
   }
@@ -47,11 +46,10 @@ export function useChartContext<T extends object>(
         }))
         return
       }
-      const values = data.map(d => d[dataKey])
+      const values = data.map(d => Reflect.get(d, dataKey))
       internalXScale.range([0, contentWidth])
 
-      const domain = getDomain('scaleBand', values)
-      internalXScale.domain(domain)
+      internalXScale.domain(values)
 
       setScaleData(prev => ({
         ...prev,
@@ -68,9 +66,9 @@ export function useChartContext<T extends object>(
           yDataKey: dataKey,
         }))
       } else {
-        const values = data.map(d => d[dataKey])
+        const values = data.map(d => Number(Reflect.get(d, dataKey)))
         internalYScale.range([0, contentHeight])
-        const domain = getDomain('scaleLinear', values)
+        const domain = getDomain(values)
         internalYScale.domain(domain)
         setScaleData(prev => ({
           ...prev,
@@ -100,23 +98,19 @@ export function useChartContext<T extends object>(
         userYScale.range([contentHeight, 0])
         newScaleData.yScale = userYScale
       } else {
-        const noneStackedValues = removeDuplicates(
-          [...lineDataKeys, ...barDataKeys, ...circleDataKeys],
-        ).reduce((acc, groupName) => {
-          acc.push(...data.map(item => +item[groupName]))
-          return acc
-        }, [])
+        const keys = new Set([...lineDataKeys, ...barDataKeys, ...circleDataKeys])
+        const nonStackedValues = Array.from(keys).flatMap(key => data.map(item => Number(item[key])))
 
         const areaValues = data.map(
-          d => areaDataKeys.reduce((sum, key) => sum + (d[key] as any), 0),
+          d => areaDataKeys.reduce((sum, key) => sum + Number(d[key]), 0),
         )
 
 
         const values = yDataKey
-          ? data.map(d => d[yDataKey])
-          : [...noneStackedValues, ...areaValues]
+          ? data.map(d => Number(d[yDataKey]))
+          : [...nonStackedValues, ...areaValues]
 
-        const domain = getDomain('scaleLinear', values)
+        const domain = getDomain(values)
         internalYScale.domain(domain)
         internalYScale.range([contentHeight, 0])
         newScaleData.yScale = internalYScale

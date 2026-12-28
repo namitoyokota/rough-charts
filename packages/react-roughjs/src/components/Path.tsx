@@ -7,13 +7,10 @@ export interface PathProps extends BaseOptions {
 }
 
 export const Path: React.FC<PathProps> = (props) => {
-  useDrawEffect('path', [props.d, props.options], props)
+  useDrawEffect('path', [props.d ?? '', props.options], props)
   return null
 }
 
 Path.displayName = 'Path'
-Path.defaultProps = {
-  d: '',
-}
 
 export default Path

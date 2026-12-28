@@ -9,7 +9,7 @@ import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
 export interface BarSeriesProps<T extends object> extends BaseChartComponentProps {
   dataKey: string,
   /** Use for handling event and rendering customized shapes/styles */
-  children?: (item: T, props: RectangleProps, index: number) => JSX.Element
+  children?: (item: T, props: RectangleProps, index: number) => React.JSX.Element
 }
 
 export const BarSeries  = <T extends object>(props: BarSeriesProps<T>) => { // eslint-disable-line
@@ -33,8 +33,9 @@ export const BarSeries  = <T extends object>(props: BarSeriesProps<T>) => { // e
 
   const width = getBandWidth(xScale)
   const offset = (width * 0.2) / 2
-  const generateChildProps = (item:T) => {
+  const generateChildProps = (item: Record<PropertyKey, any>) => {
     const x = xScale(item[xDataKey])
+    if (x === undefined) return null
     barScale
       .range([x + offset, x + width - offset])
     const min = yScale.domain()[0]
@@ -42,8 +43,10 @@ export const BarSeries  = <T extends object>(props: BarSeriesProps<T>) => { // e
     const itemY = yScale(item[dataKey])
     const y = min >= 0 ? itemY : yScale(Math.max(item[dataKey], 0))
     const height = min >= 0 ? contentHeight - itemY : Math.abs(y0 - itemY)
+    const barX = barScale(dataKey)
+    if (barX === undefined) return null
     return {
-      x: barScale(dataKey),
+      x: barX,
       y,
       width: barScale.bandwidth(),
       height,
@@ -62,7 +65,8 @@ export const BarSeries  = <T extends object>(props: BarSeriesProps<T>) => { // e
             name: `${dataKey}`,
             value: `${item[dataKey]}`,
           })
-          const childProps = generateChildProps(item as T)
+          const childProps = generateChildProps(item)
+          if (!childProps) return null
           return isFunction(children)
             ? processTooltipHandlers(children(item as T, childProps, index), handlers) : (
               <Rectangle

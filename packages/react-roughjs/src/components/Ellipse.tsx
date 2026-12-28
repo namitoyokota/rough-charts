@@ -11,18 +11,12 @@ export interface EllipseProps extends BaseOptions {
 
 export const Ellipse: React.FC<EllipseProps> = (props) => {
   const {
-    x, y, width, height, options,
+    x = 0, y = 0, width = 0, height = 0, options,
   } = props
   useDrawEffect('ellipse', [x, y, width, height, options], props)
   return null
 }
 
 Ellipse.displayName = 'Ellipse'
-Ellipse.defaultProps = {
-  x: 0,
-  y: 0,
-  width: 0,
-  height: 0,
-}
 
 export default Ellipse

@@ -7,11 +7,13 @@ import {
 import { isNil } from '../utils'
 
 const { Provider } = ChartContext
+const emptyData: object[] = []
 const defaultMargin = {
   top: 10, right: 10, bottom: 50, left: 50,
 }
 
 export interface ChartProviderProps extends ChartContextArgument {
+  children?: React.ReactNode
   viewBox?: string;
 }
 
@@ -21,7 +23,7 @@ export interface ChartProviderProps extends ChartContextArgument {
 export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
   const [innerHeight, setInnerHeight] = React.useState(0)
   const [innerWidth, setInnerWidth] = React.useState(0)
-  const ref = React.useRef<SVGSVGElement>()
+  const ref = React.useRef<SVGSVGElement>(null)
   const internalXScale = d3Scale.scaleBand()
   const internalYScale = d3Scale.scaleLinear()
   const [scaleData, setScaleData] = React.useState<ScaleData<any>>({
@@ -48,7 +50,7 @@ export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
 
   React.useEffect(() => {
     const handleResize = () => {
-      if (ref.current && (isNil(props.height) || isNil(props.width))) {
+      if (ref.current?.parentElement && (isNil(props.height) || isNil(props.width))) {
         const boundingRect = ref.current.parentElement.getBoundingClientRect()
         setInnerHeight(boundingRect.height)
         setInnerWidth(boundingRect.width)
@@ -68,11 +70,15 @@ export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
     ...defaultMargin,
     ...propsMargin,
   }
-  const shouldRenderChildren = () => (height && width)
+  const shouldRenderChildren = height > 0 && width > 0
   return (
     <Provider
       value={{
-        ...props as any,
+        ...props,
+        data: props.data ?? emptyData,
+        options: props.options ?? {},
+        xScale: scaleData.xScale,
+        yScale: scaleData.yScale,
         height,
         width,
         margin,
@@ -96,7 +102,7 @@ export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
             options: props.options,
           }}
         >
-          {shouldRenderChildren() && props.children}
+          {shouldRenderChildren && props.children}
         </RoughProvider>
       </svg>
     </Provider>
@@ -104,10 +110,5 @@ export const ChartProvider: React.FC<ChartProviderProps> = (props) => {
 }
 
 ChartProvider.displayName = 'ChartProvider'
-ChartProvider.defaultProps = {
-  data: [],
-  options: {},
-  margin: defaultMargin,
-}
 
-export default RoughProvider
+export default ChartProvider

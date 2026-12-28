@@ -1,7 +1,6 @@
 /* eslint-disable no-case-declarations */
 import * as React from 'react'
-import { RoughSVG } from 'roughjs/src/svg'
-import * as d3Shape from 'd3-shape'
+import type { RoughSVG } from './baseTypes'
 import { useShallowEqual } from './useShallowEqual'
 import { Context } from './components/Context'
 import { BaseOptions, RoughOptions } from './baseTypes'
@@ -9,54 +8,35 @@ import { loopHandlers } from './utils'
 
 export type DrawFunction = 'line' | 'rectangle' | 'ellipse' | 'circle' | 'linearPath' | 'polygon' | 'arc' | 'curve' | 'path'
 
-const createSvgNode = (tagName: string, attributes: any): SVGGElement => {
+const createSvgNode = (tagName: 'rect' | 'path', attributes: Record<string, unknown>): SVGElement => {
   const common = {
     opacity: '0',
     fill: 'black',
     stroke: 'black',
   }
-  let attrs = {
+  const attrs = {
     ...common,
     ...attributes,
   }
   const nsString = 'http://www.w3.org/2000/svg'
-  let newTagName = tagName
-  if (tagName === 'arc') {
-    newTagName = 'path'
-    const arc = d3Shape.arc()
-    const {
-      innerRadius, outerRadius, startAngle, endAngle, x, y, ...rest
-    } = attrs
-    const d = arc({
-      innerRadius: innerRadius || 0,
-      outerRadius: outerRadius || 0,
-      startAngle: startAngle || 0,
-      endAngle: endAngle || 0,
-    })
-    attrs = {
-      ...attrs,
-      ...rest,
-      d,
-      transform: `translate(${x}, ${y})`,
-    }
-  }
-  const node = document.createElementNS(nsString, newTagName)
-  Object.keys(attrs).forEach((attrName) => {
-    node.setAttribute(attrName, attrs[attrName])
+  const node = document.createElementNS(nsString, tagName)
+  Object.entries(attrs).forEach(([attrName, attrValue]) => {
+    node.setAttribute(attrName, String(attrValue))
   })
-  return node as any
+  return node
 }
 export function useDrawEffect<T extends DrawFunction>(
   drawFnName: T, deps: Parameters<RoughSVG[T]>, props: BaseOptions = {},
 ) {
   const value = React.useContext(Context)
   const nodeRef = React.useRef<SVGGElement>(null)
-  const fakeNodeRef = React.useRef<SVGGElement>(null)
+  const fakeNodeRef = React.useRef<SVGElement>(null)
 
   if (!value) {
     throw Error('Wrap Component inside <RoughProvider>')
   }
-  const creteFakeNode = () => {
+  const draw = value.rough[drawFnName].bind(value.rough) as (...args: Parameters<RoughSVG[T]>) => SVGGElement
+  const createHitTarget = () => {
     switch (drawFnName) {
       case 'rectangle':
         return createSvgNode('rect', {
@@ -78,8 +58,9 @@ export function useDrawEffect<T extends DrawFunction>(
           fill: 'black',
           fillStyle: 'solid',
         }
-        const args = [...deps.slice(0, deps.length - 1), newOptions]
-        const node = (value.rough[drawFnName as any](...args as any) as SVGGElement)
+        const args = deps.slice() as typeof deps
+        args[args.length - 1] = newOptions
+        const node = draw(...args)
         node.setAttribute('opacity', '0')
         return node
     }
@@ -91,14 +72,14 @@ export function useDrawEffect<T extends DrawFunction>(
   const handlers = {
     onClick, onMouseOut, onMouseOver, onMouseMove,
   }
-  const setAttribute = (node: SVGGElement, attrs: object) => {
+  const setAttribute = (node: SVGElement, attrs: Record<string, string | number | undefined>) => {
     Object.keys(attrs).forEach((attrName) => {
-      if (attrName === 'strokeDasharray') {
-        node.setAttribute('stroke-dasharray', attrs[attrName])
+      if (attrName === 'strokeDasharray' && attrs[attrName] !== undefined) {
+        node.setAttribute('stroke-dasharray', String(attrs[attrName]))
         return
       }
       if (attrs[attrName] !== undefined) {
-        node.setAttribute(attrName, attrs[attrName])
+        node.setAttribute(attrName, String(attrs[attrName]))
       }
     })
   }
@@ -121,9 +102,9 @@ export function useDrawEffect<T extends DrawFunction>(
   }, [transform, opacity, cursor, strokeDasharray])
   useShallowEqual(() => {
     if (value.root) {
-      const node = (value.rough[drawFnName as any](...deps as any) as SVGGElement)
+      const node = draw(...deps)
       nodeRef.current = node
-      const fakeNode = creteFakeNode()
+      const fakeNode = createHitTarget()
       fakeNodeRef.current = fakeNode
       setAttribute(node, {
         transform,
@@ -145,11 +126,11 @@ export function useDrawEffect<T extends DrawFunction>(
       }
       return () => {
         nodeRef.current = null
-        value.root.removeChild(node)
+        node.remove()
         if (fakeNode) {
           fakeNodeRef.current = null
           loopHandlers(fakeNode, 'removeEventListener', handlers)
-          value.root.removeChild(fakeNode)
+          fakeNode.remove()
         } else {
           loopHandlers(node, 'removeEventListener', handlers)
         }

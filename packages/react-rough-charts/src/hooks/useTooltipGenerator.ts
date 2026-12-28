@@ -2,7 +2,7 @@ import { useChartContext } from './useChartContext'
 
 // https://stackoverflow.com/questions/6307307/click-mouse-position-with-scroll-in-javascript
 
-const mousePositions = (event) => {
+const mousePositions = (event: MouseEvent) => {
   const IE = !!document.all
   let x
   let y
@@ -38,10 +38,10 @@ export const useTooltipGenerator = (props: {
   }
   const { setTooltipData } = useChartContext(props as any)
   const generateHandlers = (
-    item,
+    item: object,
     content: { name: string, value: string } = { name: '', value: '' },
   ) => ({
-    onMouseOver: (e) => {
+    onMouseOver: (e: MouseEvent) => {
       const { x, y } = mousePositions(e)
       setTooltipData(prev => ({
         ...prev,
@@ -53,7 +53,7 @@ export const useTooltipGenerator = (props: {
         activeItem: item,
       }))
     },
-    onMouseMove: (e) => {
+    onMouseMove: (e: MouseEvent) => {
       const { x, y } = mousePositions(e)
       setTooltipData(prev => ({
         ...prev,

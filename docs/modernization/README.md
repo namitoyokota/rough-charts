@@ -27,22 +27,37 @@ Version sources were npm registry metadata and Browserslist with `caniuse-lite@1
 - [x] Save six fixed examples, screenshots, tooltip results and reproduction limits.
 - [x] Define the compatibility contract and proposed 1.0.0 migrations for both libraries.
 
-**Next step** — Bootstrap the workspace with the first two tasks in [phase 3](#3-replace-the-legacy-toolchain), then return to phase 2.
-
 ## 2. Upgrade the runtime and types
 
-- [ ] After the workspace bootstrap, resolve the latest mutually compatible stable versions from npm. Record old and new versions, commit the lockfile and explain any temporary pins with a removal condition. Exclude prereleases from the baseline.
-- [ ] Upgrade React, React DOM, their matching types, TypeScript and Node types together. Align both packages on a single development copy of React. Separate library, test and Storybook compiler settings.
-- [ ] Upgrade `d3-array`, `d3-scale`, `d3-shape` and the corresponding type packages where needed. Check nullable extents, band lookups, scale generics, path generators and arc inputs against the fixtures.
-- [ ] Upgrade Rough.js in both workspaces. Replace the `roughjs/dist/rough.umd` runtime import and audit `roughjs/src/core` and `roughjs/src/svg` type imports. Isolate unavoidable internal paths and verify them against the published package.
-- [ ] Fix compile errors from the upgrades, including explicit children, initialized refs and type-only exports. Track behavioral changes for phase 4. Audit obsolete dependencies and resolve peer warnings without forced installs.
+**Complete · 2026-12-27.** Use Node 26.15.1 and pnpm 12.31.0. Run `pnpm install --frozen-lockfile` followed by `pnpm typecheck` from the repository root.
 
-**Exit check** — Both library sources type-check with the selected versions and a local chart renders through the upgraded drawing package.
+| Dependency | Previous manifest baseline | Verified workspace version |
+| --- | --- | --- |
+| React and React DOM | 16.10.1–16.10.2 | 19.3.1 |
+| React and React DOM types | 16.9.4 and 16.9.1 | 19.3.4 and 19.3.0 |
+| TypeScript and Node types | 3.6.4 and 12.11.1 | 7.1.2 and 26.6.12 |
+| d3-array and types | 2.3.2, no direct types | 3.2.5 and 3.2.2 |
+| d3-scale and types | 3.1.0 and 2.1.1 | 4.0.3 and 4.0.9 |
+| d3-shape and types | 1.3.5 and 1.3.1 | 3.2.1 and 3.2.0 |
+| Rough.js | 3.1.0 | 4.6.6 with bundled types |
+| shallowequal and types | 1.1.0, no direct types | 1.1.0 and 1.1.5 |
+
+- [x] Resolve stable npm releases and lock the workspace in [pnpm-lock.yaml](../../pnpm-lock.yaml). No temporary third-party version overrides were required. The local package retains its historical alpha version until release.
+- [x] Align the React runtime and types. Verify both workspaces resolve the same React, React DOM and Rough.js installations. Separate strict library, [test](../../packages/react-rough-charts/tests/tsconfig.json) and [Storybook](../../packages/react-rough-charts/.storybook/tsconfig.json) compiler scopes.
+- [x] Upgrade D3 and handle empty extents, missing band positions and nullable paths. Use area-compatible curves and supply complete arc geometry.
+- [x] Use the public Rough.js import for runtime and inferred SVG, configuration and option types. The chart library supplies Rough.js to the drawing peer. Remove the drawing library's unused D3 arc branch and dependency.
+- [x] Replace ignored function defaults, initialize refs, declare children, distinguish type exports and fix strict compiler errors. Remove legacy tooling dependencies and docgen loaders from the active manifests. Frozen installation passed with strict peers and no forced resolutions.
+
+**Verification** — Both libraries and the [public API examples](../../packages/react-rough-charts/tests/public-api.tsx) passed strict checks here and in a fresh temporary workspace. A temporary esbuild harness resolved the local drawing source through the pnpm link. In Chrome 159.0.8154.113 all six [baseline examples](baseline/README.md) rendered with matching tooltip labels and dismissal. An omitted dataset and a custom A/C band domain also rendered without NaN or infinite SVG coordinates. These were manual migration checks. Automated browser coverage belongs to phase 7.
+
+**Carry into phase 4** — Review stroke variation after Rough.js 4, group initialization after mount, zero-total arcs, custom scale behavior and native mouse handlers. The drawing context now exposes a nullable context and a group root. YAxis formatters receive numeric linear ticks, and AreaSeries requires an area-capable curve. Include these typing changes in the 1.0 migration guide.
+
+**Next step** — Complete phase 3 builds and scripts. The legacy build and Storybook commands are retired. Their manifests remain available at commit `46aa389`, and the old configuration files remain for comparison. Storybook has a separate compiler scope but still needs the phase 6 migration. Package entry points still target future build output. Replace the chart compiler's source path mapping with built declarations when validating package consumers.
 
 ## 3. Replace the legacy toolchain
 
-- [ ] **Bootstrap before phase 2.** Pin pnpm in `packageManager`, set the development Node version, add `pnpm-workspace.yaml` for `packages/*` and give the private root a distinct name. Link `react-roughjs` with `workspace:^`. Verify resolution points to this checkout.
-- [ ] **Bootstrap before phase 2.** Create one root `pnpm-lock.yaml` and verify a fresh frozen install. Keep the old build configuration available for comparison until the replacement builds pass.
+- [x] **Bootstrap before phase 2.** Pin pnpm in `packageManager`, set the development Node version, add `pnpm-workspace.yaml` for `packages/*` and give the private root a distinct name. Link `react-roughjs` with `workspace:^`. Verify resolution points to this checkout.
+- [x] **Bootstrap before phase 2.** Create one root `pnpm-lock.yaml` and verify a fresh frozen install. Keep the old build configuration available for comparison until the replacement builds pass.
 - [ ] Configure [tsdown](https://tsdown.dev/options/output-format) for both library entry points, declarations and watch mode. Use Vite for Storybook and consumer examples. Replace Microbundle and Parcel, and ensure watch mode rebuilds downstream examples.
 - [ ] Share a strict TypeScript base with automatic JSX, explicit module resolution and separate output directories. Audit the root declaration shim and remove ambient workarounds once real types resolve.
 - [ ] Replace the legacy ESLint preset with flat config, typescript-eslint and React Hooks rules. Add formatting checks. Review old Husky and Commitizen hooks so installs and CI never require an interactive terminal.

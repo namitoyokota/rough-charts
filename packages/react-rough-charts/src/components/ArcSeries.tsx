@@ -30,10 +30,10 @@ export const ArcSeries = <T extends object>(props: ArcSeriesProps<T>) => { // es
   } = useChartContext(props)
   const { generateHandlers } = useTooltipGenerator(props)
   const {
-    dataKey, cx, cy, innerRadiusPercent, outerRadiusPercent,
-    padAngle: padAngleProp,
-    startAngle: startAngleProp,
-    endAngle: endAngleProp, children,
+    dataKey, cx, cy, innerRadiusPercent = 0, outerRadiusPercent = 1,
+    padAngle: padAngleProp = 0,
+    startAngle: startAngleProp = 0,
+    endAngle: endAngleProp = Math.PI * 2, children,
   } = props
   const newCx = !isNil(cx) ? cx : contentWidth / 2
   const newCy = !isNil(cy) ? cy : contentHeight / 2
@@ -58,7 +58,7 @@ export const ArcSeries = <T extends object>(props: ArcSeriesProps<T>) => { // es
     <React.Fragment>
       {arcsData.map((arcProps, index) => {
         const item = data[index]
-        const percent = ((item[dataKey] / total) * 100).toPrecision(3)
+        const percent = (total === 0 ? 0 : (item[dataKey] / total) * 100).toPrecision(3)
         const handlers = generateHandlers(item, {
           name: `${dataKey} ${item[dataKey]}`,
           value: `${percent}%`,
@@ -88,12 +88,5 @@ export const ArcSeries = <T extends object>(props: ArcSeriesProps<T>) => { // es
 }
 
 ArcSeries.displayName = 'ArcSeries'
-ArcSeries.defaultProps = {
-  innerRadiusPercent: 0,
-  outerRadiusPercent: 1,
-  padAngle: 0,
-  startAngle: 0,
-  endAngle: Math.PI * 2,
-}
 
 export default ArcSeries

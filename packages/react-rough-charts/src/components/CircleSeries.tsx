@@ -3,7 +3,7 @@ import * as React from 'react'
 import { Circle, CircleProps } from 'react-roughjs'
 import { BaseChartComponentProps } from '../baseTypes'
 import { useChartContext } from '../hooks/useChartContext'
-import { getBandWidth, isFunction, processTooltipHandlers } from '../utils'
+import { scaleRows, getBandWidth, isFunction, processTooltipHandlers } from '../utils'
 import { useTooltipGenerator } from '../hooks/useTooltipGenerator'
 
 
@@ -25,8 +25,9 @@ export const CircleSeries = <T extends object>(props: CircleSeriesProps<T>) => {
   }
 
   const bandwidth = getBandWidth(xScale)
-  const points: [number, number][] = data.map((item: any) => ([
-    xScale(item[xDataKey]),
+  const rows = scaleRows(data, xDataKey, xScale)
+  const points: [number, number][] = rows.map(({ item, x }) => ([
+    x,
     yScale(item[dataKey]),
   ]))
   const { children } = props
@@ -41,13 +42,13 @@ export const CircleSeries = <T extends object>(props: CircleSeriesProps<T>) => {
             ...options,
           },
         }
-        const item = data[index] as T
-        const handlers = generateHandlers(data[index], {
-          name: `${item[xDataKey]} ${dataKey}`,
+        const { item, index: rowIndex } = rows[index]
+        const handlers = generateHandlers(item, {
+          name: `${item[xDataKey]} ${String(dataKey)}`,
           value: `${item[dataKey]}`,
         })
         if (isFunction(children)) {
-          return processTooltipHandlers(children(data[index] as T, childProps, index), handlers)
+          return processTooltipHandlers(children(item, childProps, rowIndex), handlers)
         }
         return (
           <Circle

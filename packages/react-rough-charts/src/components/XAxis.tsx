@@ -23,7 +23,7 @@ export const XAxis: React.FC<XAxisProps> = (props) => {
   } = useChartContext(props, 'xDataKey')
   const { xScale, yScale } = scaleData
   const {
-    tickSize, fontSize, format, tickCount, startFromY,
+    tickSize = 10, fontSize = 16, format, tickCount = 10, startFromY,
   } = props
   if (!xScale || !yScale) {
     return null
@@ -52,9 +52,9 @@ export const XAxis: React.FC<XAxisProps> = (props) => {
             key={index}
           >
             <Line
-              x1={xScale(t) + bandwidth / 2}
+              x1={(xScale(t) ?? 0) + bandwidth / 2}
               y1={y}
-              x2={xScale(t) + bandwidth / 2}
+              x2={(xScale(t) ?? 0) + bandwidth / 2}
               y2={y + tickSize}
               options={{
                 strokeWidth: 2,
@@ -62,7 +62,7 @@ export const XAxis: React.FC<XAxisProps> = (props) => {
               }}
             />
             <text
-              x={xScale(t) + bandwidth / 2}
+              x={(xScale(t) ?? 0) + bandwidth / 2}
               y={y + tickSize + fontSize}
               stroke={options.stroke}
               fill={options.stroke}
@@ -78,10 +78,5 @@ export const XAxis: React.FC<XAxisProps> = (props) => {
 }
 
 XAxis.displayName = 'XAxis'
-XAxis.defaultProps = {
-  tickSize: 10,
-  fontSize: 16,
-  tickCount: 10,
-}
 
 export default XAxis

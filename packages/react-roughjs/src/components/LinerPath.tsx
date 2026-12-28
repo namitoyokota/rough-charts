@@ -7,13 +7,10 @@ export interface LinearPathProps extends BaseOptions {
 }
 
 export const LinearPath: React.FC<LinearPathProps> = (props) => {
-  useDrawEffect('linearPath', [props.points, props.options], props)
+  useDrawEffect('linearPath', [props.points ?? [], props.options], props)
   return null
 }
 
 LinearPath.displayName = 'LinearPath'
-LinearPath.defaultProps = {
-  points: [],
-}
 
 export default LinearPath

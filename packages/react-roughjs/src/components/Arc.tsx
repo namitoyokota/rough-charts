@@ -14,20 +14,11 @@ export interface ArcProps extends BaseOptions {
 
 export const Arc: React.FC<ArcProps> = (props) => {
   useDrawEffect('arc',
-    [props.x, props.y, props.width, props.height, props.start,
-      props.stop, props.closed, props.options], props)
+    [props.x ?? 0, props.y ?? 0, props.width ?? 0, props.height ?? 0, props.start ?? 0,
+      props.stop ?? Math.PI / 2, props.closed ?? false, props.options], props)
   return null
 }
 
 Arc.displayName = 'Arc'
-Arc.defaultProps = {
-  x: 0,
-  y: 0,
-  width: 0,
-  height: 0,
-  start: 0,
-  stop: Math.PI / 2,
-  closed: false,
-}
 
 export default Arc

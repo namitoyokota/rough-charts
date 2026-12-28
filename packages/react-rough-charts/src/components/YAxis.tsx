@@ -10,13 +10,13 @@ export interface YAxisProps extends BaseChartComponentProps {
   tickSize?: number
   tickCount?: number
   fontSize?: number
-  format?: (tick: string) => string
+  format?: (tick: number) => string
   startFromX?: any
 }
 
 export const YAxis: React.FC<YAxisProps> = (props) => {
   const {
-    tickSize, fontSize, format, tickCount, startFromX,
+    tickSize = 10, fontSize = 16, format, tickCount = 10, startFromX,
   } = props
   const {
     options, contentHeight, scaleData,
@@ -28,9 +28,9 @@ export const YAxis: React.FC<YAxisProps> = (props) => {
 
   const bandwidth = getBandWidth(xScale)
 
-  const startX = isNil(startFromX) ? 0 : xScale(startFromX) + bandwidth / 2
+  const startX = isNil(startFromX) ? 0 : (xScale(startFromX) ?? 0) + bandwidth / 2
 
-  const ticks = (scale as any).ticks ? (scale as any).ticks(tickCount) : scale.domain()
+  const ticks = typeof scale.ticks === 'function' ? scale.ticks(tickCount) : scale.domain()
   return (
     <React.Fragment>
       <Line
@@ -75,10 +75,5 @@ export const YAxis: React.FC<YAxisProps> = (props) => {
 }
 
 YAxis.displayName = 'YAxis'
-YAxis.defaultProps = {
-  tickSize: 10,
-  fontSize: 16,
-  tickCount: 10,
-}
 
 export default YAxis

@@ -1,16 +1,16 @@
 import * as React from 'react'
 import { Scale } from './baseTypes'
 
-export const isNil = x => x == null
+export const isNil = (x: unknown): x is null | undefined => x == null
 
-export const isFunction = x => typeof x === 'function'
+export const isFunction = (x: unknown): x is Function => typeof x === 'function'
 
-export const removeDuplicates = <T extends any>(xs: T[]) => { // eslint-disable-line
-  const res: any = {}
-  xs.forEach((key) => {
-    res[key] = true
+// A custom band domain can omit rows. Preserve the original render-child index.
+export function scaleRows<T>(rows: T[], key: keyof T, scale: Scale) {
+  return rows.flatMap((item, index) => {
+    const x = 'bandwidth' in scale ? scale(item[key]) : scale(Number(item[key]))
+    return x === undefined ? [] : [{ item, index, x }]
   })
-  return Object.keys(res)
 }
 
 export const getBandWidth = (scale: Scale) => {
@@ -19,17 +19,19 @@ export const getBandWidth = (scale: Scale) => {
     const [low, high] = scale.range()
     return Math.abs(high - low)
   }
-  return Math.abs(scale(ticks[1]) - scale(ticks[0]))
+  const first = scale(ticks[0])
+  const second = scale(ticks[1])
+  return first === undefined || second === undefined ? 0 : Math.abs(second - first)
 }
 
 export const processTooltipHandlers = (
-  child, handlers: { [key: string]: (e: any) => void },
+  child: React.ReactNode, handlers: Record<string, (e: MouseEvent) => void>,
 ) => {
-  if (!React.isValidElement(child)) {
+  if (!React.isValidElement<typeof handlers>(child)) {
     return null
   }
   const additionalProps = Object.entries(handlers)
-    .reduce((acc, [handlerName, f]) => {
+    .reduce<typeof handlers>((acc, [handlerName, f]) => {
       if (child.props[handlerName]) {
         acc[handlerName] = (e) => {
           f(e)
@@ -41,54 +43,4 @@ export const processTooltipHandlers = (
       return acc
     }, {})
   return React.cloneElement(child, additionalProps)
-}
-
-export const cloneElement = (
-  f: (displayName: string, props: object) => object,
-  child: any,
-) => {
-  if (!React.isValidElement(child as any)) {
-    return null
-  }
-  const additionalProps = f(child.type.displayName, child.props)
-  Object.entries(additionalProps).forEach(([propName, value]) => {
-    if (propName === 'options') {
-      additionalProps[propName] = {
-        ...value,
-        ...child.props.options,
-      }
-      return
-    }
-    if (!isNil(child.props[propName])) {
-      additionalProps[propName] = child.props[propName]
-    }
-  })
-  return React.cloneElement(child, additionalProps)
-}
-// eslint-disable-next-line
-export const mapChildren = (f: (displayName: string, props: object, index: number) => object, children: any): any => React.Children.map(children, (child, index) => {
-  if (!React.isValidElement(child as any)) {
-    return null
-  }
-
-  return cloneElement(
-    (displayName, props) => f(displayName, props, index), child,
-  )
-})
-
-export const filterChildren = (
-  f: (displayName: string, child: any, index: number) => any,
-  children: any,
-) => {
-  const result = []
-  React.Children.forEach(children, (child, index) => {
-    if (!React.isValidElement(child as any)) {
-      return
-    }
-    const { displayName } = child.type
-    if (f(displayName, child, index)) {
-      result.push(child)
-    }
-  })
-  return result
 }

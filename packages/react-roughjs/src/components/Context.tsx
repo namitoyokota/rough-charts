@@ -1,10 +1,10 @@
 import * as React from 'react'
-import { RoughSVG } from 'roughjs/src/svg'
+import type { RoughSVG } from '../baseTypes'
 
 export interface ContextProps {
   rough: RoughSVG,
-  root: SVGSVGElement | null
+  root: SVGGElement | null
 }
 
 
-export const Context = React.createContext<ContextProps>(null)
+export const Context = React.createContext<ContextProps | null>(null)

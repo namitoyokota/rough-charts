@@ -22,10 +22,10 @@ export const Tooltip: React.FC<TooltipProps> = (props) => {
     x, y, showToolTip, name, value, activeItem,
   } = tooltipData
   const {
-    width: propsWidth, height, fontSize, children,
+    width: propsWidth, height = 40, fontSize = 16, children,
   } = props
   const [internalWidth, setWidth] = React.useState(120)
-  const textRef = React.useRef<SVGTextElement>()
+  const textRef = React.useRef<SVGTextElement>(null)
   const width = isNil(propsWidth) ? internalWidth : propsWidth
   React.useEffect(() => {
     const node = textRef.current
@@ -39,7 +39,7 @@ export const Tooltip: React.FC<TooltipProps> = (props) => {
   }
   // TODO pintX pointY
   const left = contentWidth - x < width + 20 ? x - 20 - width : x + 20
-  const ellipse = (s = '', length) => (s.length > length ? `${s.slice(0, length)}...` : s)
+  const ellipse = (s = '', length: number) => (s.length > length ? `${s.slice(0, length)}...` : s)
   const renderChildren = () => {
     const text = (s: string) => (
       <text
@@ -117,9 +117,5 @@ export const Tooltip: React.FC<TooltipProps> = (props) => {
 }
 
 Tooltip.displayName = 'Tooltip'
-Tooltip.defaultProps = {
-  height: 40,
-  fontSize: 16,
-}
 
 export default Tooltip

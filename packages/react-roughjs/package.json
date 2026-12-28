@@ -7,28 +7,24 @@
   "unpkg": "dist/index.umd.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "microbundle build --no-compress --jsx React.createElement",
-    "watch": "microbundle watch --no-compress --jsx React.createElement"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "repository": "https://github.com/beizhedenglong/react-roughjs.git",
   "author": "Victor Wang <wang_shaojie@icloud.com>",
   "license": "MIT",
   "devDependencies": {
-    "@types/d3-shape": "^1.3.1",
-    "@types/react": "^16.9.4",
-    "@types/react-dom": "^16.9.1",
-    "parcel-bundler": "^1.12.3",
-    "react": "^16.10.1",
-    "react-dom": "^16.10.1",
-    "roughjs": "^3.1.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "roughjs": "4.6.6",
+    "@types/shallowequal": "1.1.5"
   },
   "peerDependencies": {
-    "react": "^16.10.1",
-    "react-dom": "^16.10.1",
-    "roughjs": "^3.1.0"
+    "react": "^19.0.0",
+    "roughjs": "^4.6.6"
   },
   "dependencies": {
-    "d3-shape": "^1.3.5",
     "shallowequal": "^1.1.0"
   }
 }

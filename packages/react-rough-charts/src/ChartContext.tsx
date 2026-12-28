@@ -18,10 +18,10 @@ export interface ScaleData<T> {
   lineDataKeys: (keyof T)[]
   circleDataKeys: (keyof T)[]
   areaDataKeys: (keyof T)[]
-  internalXScale: ScaleBand<any> | ScaleLinear<any, any>
-  internalYScale: ScaleBand<any> | ScaleLinear<any, any>
-  xScale: ScaleBand<any> | ScaleLinear<any, any>
-  yScale: ScaleBand<any> | ScaleLinear<any, any>
+  internalXScale: ScaleBand<any>
+  internalYScale: ScaleLinear<number, number>
+  xScale: ScaleBand<any> | ScaleLinear<number, number>
+  yScale: ScaleLinear<number, number>
   userXScale?: any
   userYScale?: any
   barScale?: ScaleBand<any>
@@ -34,7 +34,6 @@ export interface TooltipData<T = any> {
   value: string,
   activeItem: T
 }
-export type ScaleType = 'scaleLinear' | 'scaleBand'
 
 export interface ChartContextArgument<T = any> {
   data?: T[]
@@ -55,6 +54,7 @@ export interface ChartContextArgument<T = any> {
 }
 
 export interface ChartContextReturn<T = any> extends Required<ChartContextArgument<T>> {
+  margin: Required<Margin>
   contentHeight: number,
   contentWidth: number,
   scaleData: ScaleData<T>
@@ -64,7 +64,7 @@ export interface ChartContextReturn<T = any> extends Required<ChartContextArgume
 }
 
 
-export const ChartContext = React.createContext<ChartContextReturn>(null)
+export const ChartContext = React.createContext<ChartContextReturn | null>(null)
 
 
 export default ChartContext

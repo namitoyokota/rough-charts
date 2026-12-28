@@ -1,9 +1,7 @@
 import * as React from 'react'
-import roughjs from 'roughjs/dist/rough.umd'
-import { Config as RoughConfig } from 'roughjs/src/core'
-import { Context, ContextProps } from './Context'
-
-import { RoughOptions } from '../baseTypes'
+import rough from 'roughjs'
+import { Context, type ContextProps } from './Context'
+import type { RoughConfig, RoughOptions } from '../baseTypes'
 
 export interface Config extends RoughConfig {
   options?: RoughOptions
@@ -12,27 +10,21 @@ export interface RoughProviderProps extends React.SVGAttributes<SVGGElement> {
   config?: Config
 }
 
-
-export const RoughProvider: React.FC<RoughProviderProps> = (props: RoughProviderProps) => {
-  RoughProvider.displayName = 'RoughProvider'
-  const { Provider } = Context
-  const { config, ...rest } = props
-  const ref = React.useRef<SVGSVGElement>()
-  const [value, setValue] = React.useState<ContextProps>({ root: null, rough: null })
+export const RoughProvider = ({ config, children, ...rest }: RoughProviderProps) => {
+  const ref = React.useRef<SVGGElement>(null)
+  const [value, setValue] = React.useState<ContextProps | null>(null)
   React.useEffect(() => {
-    setValue({
-      root: ref.current,
-      rough: roughjs.svg(ref.current, props.config),
-    })
-  }, [ref.current, config])
+    const root = ref.current
+    if (root?.ownerSVGElement) {
+      setValue({ root, rough: rough.svg(root.ownerSVGElement, config) })
+    }
+  }, [config])
   return (
-    <Provider
-      value={value}
-    >
-      <g
-        {...rest}
-        ref={ref}
-      />
-    </Provider>
+    <g {...rest} ref={ref}>
+      {value && <Context.Provider value={value}>{children}</Context.Provider>}
+    </g>
   )
 }
+
+RoughProvider.displayName = 'RoughProvider'
+export default RoughProvider

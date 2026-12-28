@@ -4,7 +4,7 @@ import * as d3Shape from 'd3-shape'
 import { Path, CircleProps } from 'react-roughjs'
 import { BaseChartComponentProps, Curve } from '../baseTypes'
 import { useChartContext } from '../hooks/useChartContext'
-import { getBandWidth } from '../utils'
+import { scaleRows, getBandWidth } from '../utils'
 import { CircleSeries } from './CircleSeries'
 
 
@@ -18,14 +18,15 @@ export interface LineSeriesProps<T extends object> extends BaseChartComponentPro
 export const LineSeries = <T extends object>(props: LineSeriesProps<T>) => { // eslint-disable-line
   const { scaleData, data, options } = useChartContext(props, 'lineDataKeys')
   const { xScale, yScale, xDataKey } = scaleData
-  const { dataKey, curve } = props
+  const { dataKey, curve = d3Shape.curveCardinal.tension(0.5) } = props
   if (!xScale || !yScale || !dataKey || !xDataKey) {
     return null
   }
 
   const bandwidth = getBandWidth(xScale)
-  const points: [number, number][] = data.map((item: any) => ([
-    xScale(item[xDataKey]),
+  const rows = scaleRows(data, xDataKey, xScale)
+  const points: [number, number][] = rows.map(({ item, x }) => ([
+    x,
     yScale(item[dataKey]),
   ]))
 
@@ -34,6 +35,7 @@ export const LineSeries = <T extends object>(props: LineSeriesProps<T>) => { // 
     .curve(curve)
 
   const path = line(points)
+  if (path === null) return null
   return (
     <React.Fragment>
       <Path
@@ -50,8 +52,5 @@ export const LineSeries = <T extends object>(props: LineSeriesProps<T>) => { // 
 
 LineSeries.displayName = 'LineSeries'
 
-LineSeries.defaultProps = {
-  curve: d3Shape.curveCardinal.tension(0.5),
-}
 
 export default LineSeries

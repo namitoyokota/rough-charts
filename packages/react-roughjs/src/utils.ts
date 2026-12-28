@@ -5,8 +5,8 @@ export const loopHandlers = (
   fName: 'addEventListener' | 'removeEventListener',
   handlers: Handlers,
 ) => {
-  Object.keys(handlers).forEach((name) => {
+  Object.entries(handlers).forEach(([name, handler]) => {
     const eventName = name.replace('on', '').toLowerCase()
-    node[fName](eventName, handlers[name])
+    if (handler) node[fName](eventName, handler as EventListener)
   })
 }

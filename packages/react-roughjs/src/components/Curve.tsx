@@ -7,13 +7,10 @@ export interface CurveProps extends BaseOptions {
 }
 
 export const Curve: React.FC<CurveProps> = (props) => {
-  useDrawEffect('curve', [props.points, props.options], props)
+  useDrawEffect('curve', [props.points ?? [[0, 0]], props.options], props)
   return null
 }
 
 Curve.displayName = 'Curve'
-Curve.defaultProps = {
-  points: [[0, 0]], // NOTE
-}
 
 export default Curve
